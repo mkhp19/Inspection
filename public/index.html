@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>見ざる聞かざる言わざる - 爆弾解除ミッション</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<style>
+  :root{
+    --ink:#111114;
+    --paper:#fff6df;
+    --paper-dark:#f2e6c4;
+    --hazard-yellow:#ffce00;
+    --hot-pink:#ff2f92;
+    --red:#ff3b3b;
+    --blue:#2f6dff;
+    --yellow:#ffe100;
+    --green:#20d16b;
+    --white-wire:#f4f4f4;
+    --purple:#b026ff;
+    --panel-bg:#ffe9b8;
+  }
+  *,*::before,*::after{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 20% 10%, #ffdf7a 0%, transparent 45%),
+      repeating-linear-gradient(45deg, var(--hazard-yellow) 0 26px, var(--ink) 26px 30px);
+    font-family: "Arial Black", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    overflow-x:hidden;
+  }
+
+  /* ---------- comic building blocks ---------- */
+  .comic-panel{
+    position:relative;
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 var(--ink);
+    overflow:hidden;
+  }
+  .halftone::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image: radial-gradient(circle, var(--ink) 1.4px, transparent 1.6px);
+    background-size: 9px 9px;
+    opacity:.10;
+    mix-blend-mode:multiply;
+    pointer-events:none;
+  }
+  .comic-btn{
+    font-family:inherit;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    background:#fff;
+    color:var(--ink);
+    border:3px solid var(--ink);
+    border-radius:10px;
+    box-shadow:4px 4px 0 var(--ink);
+    padding:10px 16px;
+    cursor:pointer;
+    touch-action: manipulation;
+    transition: transform .06s ease;
+  }
+  .comic-btn:active{ transform: translate(3px,3px); box-shadow:1px 1px 0 var(--ink); }
+  .comic-btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .comic-btn.primary{ background: var(--hot-pink); color:#fff; }
+  .comic-btn.yellow{ background: var(--hazard-yellow); }
+  .comic-title-font{
+    font-weight:900;
+    text-transform:uppercase;
+    color:#fff;
+    -webkit-text-stroke: 2px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 3px 3px 0 var(--ink);
+    letter-spacing:.5px;
+  }
+
+  /* ---------- app shell ---------- */
+  #app{ max-width:1100px; margin:0 auto; padding:10px; display:none; }
+  #app.visible{ display:block; }
+
+  header#topbar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+    justify-content:space-between;
+    background: var(--ink);
+    border:4px solid var(--ink);
+    border-radius:16px;
+    padding:10px 14px;
+    margin-bottom:10px;
+  }
+  header#topbar h1{
+    margin:0; font-size:15px; line-height:1.15; flex:1 1 160px; min-width:140px;
+  }
+  header#topbar h1 small{ display:block; font-size:11px; color:#ffce7a; -webkit-text-stroke:0; text-shadow:none;}
+
+  .role-badge{
+    display:flex; align-items:center; gap:6px;
+    background:#fff; border:3px solid var(--ink); border-radius:999px;
+    padding:5px 12px; font-weight:900; font-size:13px; white-space:nowrap;
+  }
+  .role-badge .emoji{ font-size:18px; }
+  .role-badge.role-mizazaru{ background:#ffb454; }
+  .role-badge.role-kikazaru{ background:#7be0ff; }
+  .role-badge.role-iwazaru{ background:#d59bff; }
+  .role-badge.role-spectator{ background:#ddd; }
+
+  #timer{
+    font-size:22px; font-weight:900; background:#000; color:#fff;
+    border:3px solid var(--hot-pink); border-radius:10px; padding:4px 12px;
+    text-shadow:0 0 6px var(--hot-pink), 0 0 14px var(--hot-pink);
+    min-width:78px; text-align:center;
+  }
+  #timer.low{ animation: pulse-pink .6s infinite; }
+  @keyframes pulse-pink{
+    0%,100%{ box-shadow:0 0 6px var(--hot-pink); }
+    50%{ box-shadow:0 0 26px var(--hot-pink); }
+  }
+
+  #misses{ display:flex; align-items:center; gap:6px; font-weight:900; color:#fff; font-size:14px;}
+  #misses .bomb-dot{ font-size:20px; filter:grayscale(1) brightness(1.6); opacity:.35; }
+  #misses .bomb-dot.used{ filter:none; opacity:1; }
+
+  main#main{
+    display:grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap:10px;
+    align-items:start;
+  }
+  @media (max-width:820px){
+    main#main{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- center panel ---------- */
+  #center-panel{ min-height:360px; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;}
+
+  .bomb-frame{
+    position:relative;
+    width:100%;
+    max-width:480px;
+    background: repeating-linear-gradient(135deg, var(--hazard-yellow) 0 18px, var(--ink) 18px 22px);
+    border:4px solid var(--ink);
+    border-radius:20px;
+    padding:14px;
+  }
+  .bomb-inner{
+    position:relative;
+    background:#2b2b2f;
+    border:4px solid var(--ink);
+    border-radius:14px;
+    padding:18px 14px 22px;
+    display:flex; flex-direction:column; gap:14px; align-items:center;
+  }
+  .serial-plate{
+    background:#111; color:#7dffb0; font-family:"Courier New", monospace;
+    font-weight:900; letter-spacing:4px; font-size:18px;
+    border:2px solid #555; border-radius:6px; padding:4px 10px;
+  }
+  .serial-plate.hidden-plate{ color:#444; letter-spacing:2px; }
+  .wires-rack{ display:flex; flex-direction:column; gap:10px; width:100%; }
+  .wire-row{
+    display:flex; align-items:center; gap:10px;
+    background:#1d1d20; border:2px solid #444; border-radius:10px; padding:8px 10px;
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+  .wire-row.disabled{ cursor:not-allowed; }
+  .wire-row .plug{ width:14px; height:22px; background:#999; border-radius:3px; flex:none; }
+  .wire-bar{
+    flex:1; height:22px; border-radius:6px; border:3px solid var(--ink);
+    position:relative;
+  }
+  .wire-bar.color-red{ background:var(--red); }
+  .wire-bar.color-blue{ background:var(--blue); }
+  .wire-bar.color-yellow{ background:var(--yellow); }
+  .wire-bar.color-green{ background:var(--green); }
+  .wire-bar.color-white{ background:var(--white-wire); }
+  .wire-bar.color-purple{ background:var(--purple); }
+  .wire-row.cut .wire-bar{ opacity:.35; }
+  .wire-row.cut .wire-bar::after{
+    content:'✂'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:14px; color:#111;
+  }
+  .wire-row.correct-reveal{ box-shadow:0 0 0 3px var(--green) inset; }
+  .wire-row.wrong-reveal{ opacity:.6; }
+
+  .manual-card{
+    max-width:460px; background:#fdf1c8; border:4px dashed var(--ink); border-radius:10px;
+    padding:18px; position:relative;
+  }
+  .manual-card h2{ margin:0 0 10px; font-size:15px; text-transform:uppercase; }
+  .manual-card p{ font-family:"Courier New", monospace; font-size:14px; line-height:1.7; white-space:pre-line; margin:0; }
+  .manual-card .stamp{
+    position:absolute; top:10px; right:10px; border:3px solid var(--red); color:var(--red);
+    font-weight:900; padding:2px 8px; border-radius:6px; transform:rotate(-8deg); font-size:11px;
+  }
+  .blind-note{ font-size:12px; color:#555; margin-top:10px; }
+
+  /* ---------- side panel ---------- */
+  #side-panel{ display:flex; flex-direction:column; gap:10px; }
+  .panel-box{ padding:10px; display:flex; flex-direction:column; }
+  .panel-box h3{ margin:0 0 8px; font-size:13px; text-transform:uppercase; display:flex; align-items:center; gap:6px; }
+
+  #chat-log, #signal-log{
+    height:150px; overflow-y:auto; background:#fffef7; border:2px solid var(--ink); border-radius:8px;
+    padding:6px; display:flex; flex-direction:column; gap:5px; margin-bottom:8px;
+  }
+  .chat-msg{ font-size:12.5px; padding:5px 8px; border-radius:8px; border:2px solid var(--ink); background:#fff; }
+  .chat-msg .who{ font-weight:900; margin-right:4px; }
+  .chat-msg.self{ background:#dff4ff; align-self:flex-end; }
+  .chat-msg.masked{ background:#eee; color:#888; font-style:italic; }
+  .chat-msg.role-mizazaru .who{ color:#c2740a; }
+  .chat-msg.role-kikazaru .who{ color:#0a86ac; }
+  .chat-msg.role-iwazaru .who{ color:#8a1fce; }
+
+  .chat-input-row{ display:flex; gap:6px; }
+  .chat-input-row input{
+    flex:1; border:3px solid var(--ink); border-radius:8px; padding:8px 10px; font-size:13px; font-family:inherit;
+  }
+  .chat-input-row input:disabled{ background:#eee; }
+
+  .signal-msg{ font-size:12px; display:flex; align-items:center; gap:6px; }
+  .signal-msg .val{ font-size:18px; }
+  .signal-msg .who{ font-weight:900; }
+
+  #signal-buttons{ display:grid; grid-template-columns: repeat(8, 1fr); gap:5px; }
+  .sig-btn{
+    font-size:16px; padding:6px 0; border:2px solid var(--ink); border-radius:8px; background:#fff;
+    cursor:pointer; box-shadow:2px 2px 0 var(--ink);
+  }
+  .sig-btn:active{ transform:translate(2px,2px); box-shadow:none; }
+  .sig-btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  .players-strip{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .players-strip .chip{
+    font-size:11px; border:2px solid var(--ink); border-radius:999px; padding:3px 8px; background:#fff;
+    display:flex; align-items:center; gap:4px;
+  }
+  .players-strip .chip .dot{ width:8px; height:8px; border-radius:50%; background:#bbb; }
+  .players-strip .chip .dot.on{ background:var(--green); }
+
+  /* ---------- overlays ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,8,4,.78);
+    display:none; align-items:center; justify-content:center; padding:16px; z-index:50;
+  }
+  .overlay.visible{ display:flex; }
+  .overlay-card{ width:100%; max-width:460px; padding:22px; text-align:center; }
+  .overlay-card h2{ margin:0 0 6px; font-size:22px; }
+  .overlay-card p{ margin:6px 0; font-size:14px; }
+  .overlay-card .room-link-box{
+    display:flex; gap:6px; margin:12px 0; align-items:center;
+  }
+  .overlay-card .room-link-box input{
+    flex:1; border:3px solid var(--ink); border-radius:8px; padding:8px; font-size:12px; font-family:monospace;
+  }
+  .waiting-slots{ display:flex; gap:8px; justify-content:center; margin:14px 0; }
+  .waiting-slot{
+    flex:1; border:3px solid var(--ink); border-radius:10px; padding:10px 6px; background:#fff;
+    font-size:12px; font-weight:900;
+  }
+  .waiting-slot .emoji{ font-size:26px; display:block; }
+  .waiting-slot.filled{ background:#e3ffe9; }
+  .waiting-slot.you{ box-shadow:0 0 0 3px var(--hot-pink) inset; }
+
+  #overlay-join input[type="text"]{
+    width:100%; border:3px solid var(--ink); border-radius:8px; padding:10px; font-size:15px; margin:10px 0; font-family:inherit;
+  }
+
+  .reveal-wires{ display:flex; gap:8px; justify-content:center; margin:14px 0; }
+  .reveal-wire{ flex:1; height:34px; border:3px solid var(--ink); border-radius:8px; position:relative; }
+  .reveal-wire.correct{ box-shadow:0 0 0 3px #000, 0 0 14px 3px var(--green); }
+  .reveal-wire.correct::after{ content:'✔'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:900;}
+  .reveal-wire.color-red{ background:var(--red); }
+  .reveal-wire.color-blue{ background:var(--blue); }
+  .reveal-wire.color-yellow{ background:var(--yellow); }
+  .reveal-wire.color-green{ background:var(--green); }
+  .reveal-wire.color-white{ background:var(--white-wire); }
+  .reveal-wire.color-purple{ background:var(--purple); }
+
+  #overlay-end .result-title.win{ color:var(--green); -webkit-text-stroke:2px var(--ink); font-size:30px;}
+  #overlay-end .result-title.lose{ color:var(--red); -webkit-text-stroke:2px var(--ink); font-size:30px;}
+
+  /* explosion flash fx */
+  #fx-explosion{
+    position:fixed; inset:0; z-index:80; pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.9), rgba(255,49,49,.85) 40%, rgba(255,49,49,.55) 70%),
+      repeating-radial-gradient(circle, var(--ink) 0 2px, transparent 2px 10px);
+    opacity:0;
+  }
+  #fx-explosion.flash{ animation: explode-flash .55s ease-out; }
+  @keyframes explode-flash{
+    0%{ opacity:0; }
+    15%{ opacity:.95; }
+    100%{ opacity:0; }
+  }
+
+  .connlost-banner{
+    position:fixed; top:0; left:0; right:0; background:var(--hot-pink); color:#fff; text-align:center;
+    font-weight:900; padding:6px; z-index:90; display:none;
+  }
+  .connlost-banner.visible{ display:block; }
+
+  .footer-hint{ text-align:center; font-size:11px; color:#5c4a1e; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<div class="connlost-banner" id="connlost-banner">再接続中… 通信が切れました</div>
+
+<div id="app">
+  <header id="topbar">
+    <h1 class="comic-title-font">見ざる聞かざる言わざる<br><small>爆弾解除ミッション</small></h1>
+    <div id="role-badge" class="role-badge"><span class="emoji">❓</span><span class="label">待機中</span></div>
+    <div id="timer">04:00</div>
+    <div id="misses">
+      <span>ミス</span>
+      <span class="bomb-dot" data-i="0">💣</span>
+      <span class="bomb-dot" data-i="1">💣</span>
+      <span class="bomb-dot" data-i="2">💣</span>
+    </div>
+  </header>
+
+  <div class="players-strip" id="players-strip"></div>
+
+  <main id="main">
+    <section id="center-panel" class="comic-panel halftone"></section>
+
+    <aside id="side-panel">
+      <div class="panel-box comic-panel halftone">
+        <h3>💬 チャット</h3>
+        <div id="chat-log"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" maxlength="300" placeholder="メッセージを入力…" />
+          <button class="comic-btn" id="chat-send">送信</button>
+        </div>
+      </div>
+
+      <div class="panel-box comic-panel halftone">
+        <h3>📡 シグナル</h3>
+        <div id="signal-log"></div>
+        <div id="signal-buttons"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="footer-hint">合図は全員に届きます。チャットとマニュアルは役職ごとに見え方が違います。</div>
+</div>
+
+<div class="overlay visible" id="overlay-join">
+  <div class="overlay-card comic-panel halftone">
+    <h2 class="comic-title-font" style="color:#111;-webkit-text-stroke:0;text-shadow:none;">爆弾解除ミッション</h2>
+    <p>3人で協力して爆弾を解除せよ。<br>ニックネームを入力して参加しよう。</p>
+    <input type="text" id="name-input" maxlength="24" placeholder="ニックネーム（省略可）" />
+    <button class="comic-btn primary" id="join-btn" style="width:100%;">参加する</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-waiting">
+  <div class="overlay-card comic-panel halftone">
+    <h2>プレイヤーを待っています…</h2>
+    <p>合言葉「見ざる聞かざる言わざる」で3人集まったら自動スタート！</p>
+    <div class="waiting-slots" id="waiting-slots"></div>
+    <p>友達を招待:</p>
+    <div class="room-link-box">
+      <input type="text" id="invite-link" readonly />
+      <button class="comic-btn" id="copy-link-btn">コピー</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-end">
+  <div class="overlay-card comic-panel halftone">
+    <h2 class="result-title" id="end-title">-</h2>
+    <p id="end-reason"></p>
+    <div class="reveal-wires" id="reveal-wires"></div>
+    <p>シリアル番号: <span class="serial-plate" id="reveal-serial" style="font-size:14px;"></span></p>
+    <p style="font-family:'Courier New',monospace;white-space:pre-line;font-size:12.5px;text-align:left;background:#fdf1c8;border:2px dashed #111;padding:8px;border-radius:8px;" id="reveal-manual"></p>
+    <button class="comic-btn primary" id="restart-btn" style="width:100%;margin-top:8px;">もう一度あそぶ</button>
+    <p id="restart-status" style="font-size:12px;"></p>
+  </div>
+</div>
+
+<div id="fx-explosion"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------------------------------------------------------------------
+  // Room / identity bootstrap
+  // ---------------------------------------------------------------------
+  function generateRoomId(){
+    return Math.random().toString(36).slice(2, 8);
+  }
+  const params = new URLSearchParams(location.search);
+  let roomId = params.get('room');
+  if(!roomId){
+    roomId = generateRoomId();
+    const url = new URL(location.href);
+    url.searchParams.set('room', roomId);
+    history.replaceState(null, '', url.toString());
+  }
+
+  const PLAYER_KEY = 'bombgame:player:' + roomId;
+  const NAME_KEY = 'bombgame:name';
+  let playerId = sessionStorage.getItem(PLAYER_KEY) || null;
+  let myName = sessionStorage.getItem(NAME_KEY) || '';
+
+  document.getElementById('invite-link').value = location.href;
+  document.getElementById('name-input').value = myName;
+
+  // ---------------------------------------------------------------------
+  // WebSocket connection with auto-reconnect
+  // ---------------------------------------------------------------------
+  let ws = null;
+  let reconnectDelay = 1000;
+  let hasJoined = false;
+
+  function connect(){
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(proto + '://' + location.host);
+
+    ws.onopen = function(){
+      reconnectDelay = 1000;
+      ws.send(JSON.stringify({ type:'join', room: roomId, playerId: playerId, name: myName }));
+    };
+
+    ws.onmessage = function(ev){
+      let msg;
+      try{ msg = JSON.parse(ev.data); }catch(e){ return; }
+      if(msg.type === 'joined'){
+        playerId = msg.playerId;
+        sessionStorage.setItem(PLAYER_KEY, playerId);
+        hasJoined = true;
+        document.getElementById('overlay-join').classList.remove('visible');
+        document.getElementById('app').classList.add('visible');
+        document.getElementById('connlost-banner').classList.remove('visible');
+      } else if(msg.type === 'state'){
+        handleState(msg);
+      } else if(msg.type === 'error'){
+        alert(msg.message);
+      }
+    };
+
+    ws.onclose = function(){
+      if(hasJoined){
+        document.getElementById('connlost-banner').classList.add('visible');
+      }
+      setTimeout(connect, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 1.7, 8000);
+    };
+
+    ws.onerror = function(){
+      try{ ws.close(); }catch(e){}
+    };
+  }
+
+  function send(obj){
+    if(ws && ws.readyState === WebSocket.OPEN){
+      ws.send(JSON.stringify(obj));
+    }
+  }
+
+  document.getElementById('join-btn').addEventListener('click', function(){
+    myName = document.getElementById('name-input').value.trim().slice(0, 24);
+    sessionStorage.setItem(NAME_KEY, myName);
+    connect();
+  });
+
+  // Reload with a stored playerId: skip the name screen, reconnect straight away.
+  if(playerId){
+    document.getElementById('overlay-join').classList.remove('visible');
+    document.getElementById('app').classList.add('visible');
+    connect();
+  }
+
+  document.getElementById('copy-link-btn').addEventListener('click', function(){
+    const input = document.getElementById('invite-link');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    try{
+      navigator.clipboard.writeText(input.value);
+    }catch(e){
+      document.execCommand('copy');
+    }
+    const btn = document.getElementById('copy-link-btn');
+    const original = btn.textContent;
+    btn.textContent = 'コピー済み!';
+    setTimeout(function(){ btn.textContent = original; }, 1200);
+  });
+
+  // ---------------------------------------------------------------------
+  // Static role metadata
+  // ---------------------------------------------------------------------
+  const ROLE_META = {
+    mizazaru:  { emoji:'🙈', label:'見ざる' },
+    kikazaru:  { emoji:'🙉', label:'聞かざる' },
+    iwazaru:   { emoji:'🙊', label:'言わざる' },
+    spectator: { emoji:'👀', label:'観戦' },
+  };
+
+  const SIGNAL_SET = ['0','1','2','3','4','5','6','7','8','9',
+    '🔴','🔵','🟡','🟢','⚪','🟣','👍','👎','❓','❗','⬅️','➡️','✅','❌'];
+
+  (function buildSignalButtons(){
+    const wrap = document.getElementById('signal-buttons');
+    SIGNAL_SET.forEach(function(v){
+      const btn = document.createElement('button');
+      btn.className = 'sig-btn';
+      btn.textContent = v;
+      btn.addEventListener('click', function(){ send({ type:'sendSignal', value:v }); });
+      wrap.appendChild(btn);
+    });
+  })();
+
+  document.getElementById('chat-send').addEventListener('click', sendChatFromInput);
+  document.getElementById('chat-input').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') sendChatFromInput();
+  });
+  function sendChatFromInput(){
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if(!text) return;
+    send({ type:'sendChat', text: text });
+    input.value = '';
+  }
+
+  document.getElementById('restart-btn').addEventListener('click', function(){
+    send({ type:'restartReady' });
+  });
+
+  // ---------------------------------------------------------------------
+  // Render
+  // ---------------------------------------------------------------------
+  let prevState = null;
+
+  function handleState(state){
+    renderTopbar(state);
+    renderPlayersStrip(state);
+    renderCenter(state);
+    renderChat(state);
+    renderSignals(state);
+    renderWaitingOverlay(state);
+    renderEndOverlay(state);
+    triggerFx(state, prevState);
+    prevState = state;
+  }
+
+  function formatTime(sec){
+    sec = Math.max(0, sec|0);
+    const m = Math.floor(sec/60);
+    const s = sec % 60;
+    return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  }
+
+  function renderTopbar(state){
+    const badge = document.getElementById('role-badge');
+    const meta = ROLE_META[state.you.role] || ROLE_META.spectator;
+    badge.className = 'role-badge role-' + state.you.role;
+    badge.innerHTML = '<span class="emoji">'+meta.emoji+'</span><span class="label">'+meta.label+'</span>';
+
+    const timerEl = document.getElementById('timer');
+    timerEl.textContent = formatTime(state.timeRemaining);
+    timerEl.classList.toggle('low', state.timeRemaining <= 30 && state.status === 'playing');
+
+    for(let i=0;i<3;i++){
+      const dot = document.querySelector('#misses .bomb-dot[data-i="'+i+'"]');
+      dot.classList.toggle('used', i < state.misses);
+    }
+  }
+
+  function renderPlayersStrip(state){
+    const strip = document.getElementById('players-strip');
+    strip.innerHTML = '';
+    state.players.filter(function(p){ return p.role !== 'spectator'; }).forEach(function(p){
+      const meta = ROLE_META[p.role] || ROLE_META.spectator;
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = '<span class="dot '+(p.connected?'on':'')+'"></span>'+meta.emoji+' '+escapeHtml(p.name||meta.label)+
+        (p.id === state.you.id ? ' (あなた)' : '');
+      strip.appendChild(chip);
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  function renderCenter(state){
+    const el = document.getElementById('center-panel');
+    if(state.you.role === 'mizazaru'){
+      el.innerHTML =
+        '<div class="manual-card">'+
+          '<div class="stamp">機密</div>'+
+          '<h2>📖 解除マニュアル</h2>'+
+          '<p>'+escapeHtml(state.bomb.manual || '')+'</p>'+
+          '<div class="blind-note">※ あなたには配線もシリアル番号も見えません。仲間に伝えて確認しよう。</div>'+
+        '</div>';
+      return;
+    }
+
+    // kikazaru / iwazaru / spectator: bomb view
+    const wires = state.bomb.wires || [];
+    const cut = state.bomb.cutWires || [];
+    const canCut = state.you.canCutWire && state.status === 'playing';
+    const ended = state.status === 'won' || state.status === 'lost';
+
+    let wiresHtml = '';
+    wires.forEach(function(color, i){
+      const isCut = cut.indexOf(i) !== -1;
+      let extraClass = '';
+      if(ended && typeof state.bomb.correctIndex === 'number'){
+        extraClass = (i === state.bomb.correctIndex) ? 'correct-reveal' : 'wrong-reveal';
+      }
+      wiresHtml +=
+        '<div class="wire-row '+(isCut?'cut':'')+' '+(canCut && !isCut ? '' : 'disabled')+' '+extraClass+'" data-i="'+i+'">'+
+          '<div class="plug"></div>'+
+          '<div class="wire-bar color-'+color+'"></div>'+
+          '<div class="plug"></div>'+
+        '</div>';
+    });
+
+    el.innerHTML =
+      '<div class="bomb-frame">'+
+        '<div class="bomb-inner">'+
+          '<div class="serial-plate">SN '+escapeHtml(state.bomb.serial || '------')+'</div>'+
+          '<div class="wires-rack">'+wiresHtml+'</div>'+
+          (state.you.role === 'spectator' ? '<div class="blind-note" style="color:#ffce7a;">観戦モード：操作はできません</div>' : '')+
+        '</div>'+
+      '</div>';
+
+    if(canCut){
+      el.querySelectorAll('.wire-row:not(.disabled)').forEach(function(row){
+        row.addEventListener('click', function(){
+          const i = Number(row.getAttribute('data-i'));
+          send({ type:'cutWire', index:i });
+        });
+      });
+    }
+  }
+
+  function renderChat(state){
+    const log = document.getElementById('chat-log');
+    log.innerHTML = state.chat.map(function(m){
+      const cls = ['chat-msg'];
+      if(m.masked) cls.push('masked');
+      if(m.from === state.you.id) cls.push('self');
+      if(m.fromRole) cls.push('role-'+m.fromRole);
+      const meta = ROLE_META[m.fromRole];
+      const whoLabel = meta ? meta.emoji : '❓';
+      return '<div class="'+cls.join(' ')+'"><span class="who">'+whoLabel+' '+escapeHtml(m.fromName||'???')+'</span>'+escapeHtml(m.text)+'</div>';
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('chat-send');
+    const disabled = !state.you.canChat || state.status !== 'playing';
+    input.disabled = disabled;
+    sendBtn.disabled = disabled;
+    input.placeholder = state.you.canChat ? 'メッセージを入力…' : '言わざるは文字を送れません';
+  }
+
+  function renderSignals(state){
+    const log = document.getElementById('signal-log');
+    log.innerHTML = state.signals.map(function(s){
+      const meta = ROLE_META[s.fromRole] || ROLE_META.spectator;
+      return '<div class="signal-msg"><span class="val">'+s.value+'</span><span class="who">'+meta.emoji+' '+escapeHtml(s.fromName||'')+'</span></div>';
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+
+    const disableSignals = state.you.role === 'spectator' || state.status !== 'playing';
+    document.querySelectorAll('.sig-btn').forEach(function(btn){ btn.disabled = disableSignals; });
+  }
+
+  function renderWaitingOverlay(state){
+    const overlay = document.getElementById('overlay-waiting');
+    if(state.status !== 'waiting'){
+      overlay.classList.remove('visible');
+      return;
+    }
+    overlay.classList.add('visible');
+    const slotsEl = document.getElementById('waiting-slots');
+    const roleOrder = ['mizazaru','kikazaru','iwazaru'];
+    const byRole = {};
+    state.players.forEach(function(p){ byRole[p.role] = p; });
+    slotsEl.innerHTML = roleOrder.map(function(role){
+      const p = byRole[role];
+      const meta = ROLE_META[role];
+      const filled = !!p;
+      const isYou = p && p.id === state.you.id;
+      return '<div class="waiting-slot '+(filled?'filled':'')+' '+(isYou?'you':'')+'">'+
+        '<span class="emoji">'+meta.emoji+'</span>'+meta.label+'<br>'+
+        (filled ? escapeHtml(p.name||'') : '空席…') +
+        '</div>';
+    }).join('');
+  }
+
+  function renderEndOverlay(state){
+    const overlay = document.getElementById('overlay-end');
+    if(state.status !== 'won' && state.status !== 'lost'){
+      overlay.classList.remove('visible');
+      return;
+    }
+    overlay.classList.add('visible');
+
+    const titleEl = document.getElementById('end-title');
+    const reasonEl = document.getElementById('end-reason');
+    if(state.status === 'won'){
+      titleEl.textContent = '解除成功！';
+      titleEl.className = 'result-title win';
+      reasonEl.textContent = '正しいワイヤーを切って爆弾を止めた！';
+    }else{
+      titleEl.textContent = '爆発した…';
+      titleEl.className = 'result-title lose';
+      reasonEl.textContent = state.endReason === 'timeout' ? '制限時間切れで爆発してしまった。' : 'ミスを3回重ねて爆発してしまった。';
+    }
+
+    const wires = state.bomb.wires || [];
+    const correctIndex = state.bomb.correctIndex;
+    document.getElementById('reveal-wires').innerHTML = wires.map(function(color, i){
+      return '<div class="reveal-wire color-'+color+' '+(i===correctIndex?'correct':'')+'"></div>';
+    }).join('');
+    document.getElementById('reveal-serial').textContent = state.bomb.serial || '------';
+    document.getElementById('reveal-manual').textContent = state.bomb.manual || '';
+
+    const assignedTotal = state.players.filter(function(p){ return p.role !== 'spectator'; }).length;
+    const readyCount = state.players.filter(function(p){ return p.role !== 'spectator' && p.restartReady; }).length;
+    const restartBtn = document.getElementById('restart-btn');
+    restartBtn.textContent = state.you.restartReady ? '準備完了 ✅（他のプレイヤーを待っています）' : 'もう一度あそぶ';
+    document.getElementById('restart-status').textContent = readyCount + ' / ' + assignedTotal + ' 人が準備完了';
+  }
+
+  function triggerFx(state, prev){
+    if(!prev) return;
+    const missIncreased = state.misses > prev.misses;
+    const justLost = state.status === 'lost' && prev.status === 'playing';
+    if(missIncreased || justLost){
+      const fx = document.getElementById('fx-explosion');
+      fx.classList.remove('flash');
+      // force reflow so the animation can restart
+      void fx.offsetWidth;
+      fx.classList.add('flash');
+    }
+  }
+
+})();
+</script>
+</body>
+</html>

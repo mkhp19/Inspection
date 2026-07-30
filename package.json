@@ -1,0 +1,12 @@
+{
+  "name": "mizazaru-bomb-game",
+  "version": "1.0.0",
+  "description": "3-player cooperative bomb defusal browser game (See no evil / Hear no evil / Speak no evil)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
