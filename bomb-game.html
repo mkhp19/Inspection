@@ -6,37 +6,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
   :root{
-    --bg:#0b0c10;
-    --fg:#f5f5f7;
-    --muted:#a0a4ad;
-    --card:#141821;
-    --accent:#3a8bff;
-    --accent-soft:rgba(58,139,255,.2);
-    --border:#272b36;
-    --danger:#ff5c7a;
-    --success:#35d07f;
-    --warn:#f4c93a;
+    --case-1:#e7e0f2;
+    --case-2:#c7bdda;
+    --case-3:#948aa8;
+    --case-edge:#726a86;
+    --bezel:#1c1420;
+    --bezel-2:#241a2c;
+    --screen:#170a12;
+    --screen-fg:#f2e9d8;
+    --tan-1:#f1d6ac;
+    --tan-2:#cf9f68;
+    --tan-shadow:#8a6338;
+    --tan-fg:#2c1c0d;
+    --led-green:#4be07a;
+    --led-red:#ff3b3b;
+    --led-amber:#ff7a3c;
+    --muted:#a99bb0;
+    --danger:#ff3b3b;
+    --success:#4be07a;
+    --fg:#f5f1fa;
   }
   *{box-sizing:border-box;}
   body{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;
-    background:radial-gradient(circle at top,#1d2333 0,#05060a 55%);
     color:var(--fg);
     min-height:100vh;
+    background:
+      radial-gradient(ellipse at 25% -10%, rgba(255,90,70,.28), transparent 55%),
+      radial-gradient(ellipse at 90% 0%, rgba(255,60,60,.14), transparent 50%),
+      repeating-linear-gradient(0deg, #3d1616 0 25px, #34120f 25px 27px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 58px, rgba(0,0,0,0) 58px 118px),
+      #2a0f0f;
+    background-blend-mode:normal, normal, multiply, multiply, normal;
   }
   header{
     padding:12px 18px;
-    border-bottom:1px solid var(--border);
+    border-bottom:1px solid rgba(0,0,0,.5);
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:12px;
     flex-wrap:wrap;
-    background:linear-gradient(90deg,#111726,#101521);
+    background:linear-gradient(180deg,#20141c,#180f16);
     position:sticky;
     top:0;
     z-index:5;
+    box-shadow:0 4px 14px rgba(0,0,0,.5);
   }
   header h1{
     margin:0;
@@ -52,62 +68,77 @@
   .hud{
     display:flex;
     align-items:center;
-    gap:16px;
+    gap:12px;
   }
-  .hud .timer{
-    font-size:26px;
+  .timer-plate{
+    background:var(--screen);
+    border-radius:10px;
+    padding:6px 16px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.75), 0 0 0 2px #000;
+  }
+  .timer{
+    font-family:"SF Mono",Consolas,monospace;
+    font-size:24px;
     font-weight:700;
     font-variant-numeric:tabular-nums;
-    letter-spacing:.03em;
+    letter-spacing:.04em;
+    color:var(--led-red);
+    text-shadow:0 0 10px rgba(255,59,59,.8);
   }
-  .hud .timer.danger{
-    color:var(--danger);
+  .timer.danger{
+    color:var(--led-amber);
+    text-shadow:0 0 12px rgba(255,122,60,.9);
     animation:pulse 1s infinite;
   }
   @keyframes pulse{
     0%,100%{opacity:1;}
-    50%{opacity:.4;}
+    50%{opacity:.45;}
   }
-  .strikes{
+  .strikes-plate{
+    background:var(--screen);
+    border-radius:10px;
+    padding:8px 12px;
     display:flex;
-    gap:4px;
+    gap:6px;
+    align-items:center;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.75), 0 0 0 2px #000;
   }
   .strike-dot{
-    width:14px;
-    height:14px;
+    width:12px;
+    height:12px;
     border-radius:50%;
-    border:1px solid var(--border);
-    background:#1a1e29;
+    background:#3a1414;
   }
   .strike-dot.on{
-    background:var(--danger);
-    box-shadow:0 0 8px var(--danger);
+    background:var(--led-red);
+    box-shadow:0 0 8px var(--led-red);
   }
   .btn{
     border:none;
-    border-radius:999px;
-    padding:8px 16px;
+    border-radius:10px;
+    padding:9px 16px;
     font-size:12px;
+    font-weight:700;
     cursor:pointer;
-    background:var(--accent);
-    color:#fff;
+    background:linear-gradient(160deg,var(--tan-1),var(--tan-2));
+    color:var(--tan-fg);
     display:inline-flex;
     align-items:center;
     gap:6px;
-    box-shadow:0 0 0 1px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.5);
+    box-shadow:0 3px 0 var(--tan-shadow), inset 0 1px 0 rgba(255,255,255,.6);
     transition:transform .08s ease,box-shadow .08s ease;
     white-space:nowrap;
     text-decoration:none;
   }
-  .btn:hover{transform:translateY(-1px);}
+  .btn:hover{transform:translateY(1px);box-shadow:0 2px 0 var(--tan-shadow), inset 0 1px 0 rgba(255,255,255,.6);}
+  .btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--tan-shadow), inset 0 1px 0 rgba(255,255,255,.6);}
   .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
   .btn.sub{
-    background:transparent;
-    color:var(--muted);
-    box-shadow:none;
-    border:1px solid var(--border);
+    background:linear-gradient(160deg,#3a2f42,#251b2c);
+    color:var(--fg);
+    box-shadow:0 3px 0 #140d18, inset 0 1px 0 rgba(255,255,255,.12);
   }
-  .btn.danger{background:var(--danger);}
+  .btn.danger{background:linear-gradient(160deg,#ff7a6b,var(--danger));color:#2a0505;box-shadow:0 3px 0 #8f1f1f, inset 0 1px 0 rgba(255,255,255,.5);}
 
   main{
     max-width:1100px;
@@ -116,8 +147,8 @@
   }
 
   .intro{
-    background:var(--card);
-    border:1px solid var(--border);
+    background:linear-gradient(180deg,#231827,#1a1220);
+    border:1px solid rgba(0,0,0,.5);
     border-radius:12px;
     padding:14px 16px;
     margin-bottom:16px;
@@ -126,118 +157,161 @@
     color:var(--muted);
   }
   .intro strong{color:var(--fg);}
+  .intro a{color:#ffb98a;}
 
   .setup-panel{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:18px;
+    background:linear-gradient(160deg,var(--case-1),var(--case-2));
+    border-radius:16px;
+    padding:20px;
     display:flex;
     flex-direction:column;
     gap:14px;
     align-items:flex-start;
+    box-shadow:0 14px 30px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.5), inset 0 -6px 12px rgba(40,30,55,.3);
   }
   .setup-panel label{
     font-size:12px;
-    color:var(--muted);
+    color:#4a3f5a;
+    font-weight:700;
     display:block;
     margin-bottom:6px;
   }
   select{
     border-radius:8px;
-    border:1px solid #222633;
-    padding:8px 10px;
+    border:1px solid rgba(0,0,0,.3);
+    padding:9px 12px;
     font-size:13px;
-    background:#050811;
-    color:var(--fg);
+    background:var(--screen);
+    color:var(--screen-fg);
   }
+
+  /* --- bomb shell --- */
+  .bomb-shell{
+    position:relative;
+    background:linear-gradient(155deg,var(--case-1) 0%,var(--case-2) 55%,var(--case-3) 100%);
+    border-radius:26px;
+    padding:22px;
+    margin-bottom:16px;
+    box-shadow:
+      0 22px 50px rgba(0,0,0,.55),
+      inset 0 2px 0 rgba(255,255,255,.55),
+      inset 0 -8px 16px rgba(40,30,55,.35),
+      0 0 0 2px var(--case-edge);
+  }
+  .bolt{
+    position:absolute;
+    width:16px;
+    height:16px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, #cfc6df 40%, #8d84a0 100%);
+    box-shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+  .bolt.tl{top:10px;left:10px;}
+  .bolt.tr{top:10px;right:10px;}
+  .bolt.bl{bottom:10px;left:10px;}
+  .bolt.br{bottom:10px;right:10px;}
 
   .casing{
     display:flex;
     flex-wrap:wrap;
-    gap:14px;
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:14px 16px;
-    margin-bottom:16px;
+    gap:10px;
+    margin-bottom:14px;
   }
-  .casing .field-block{
+  .field-block{
+    background:var(--screen);
+    border-radius:9px;
+    padding:8px 14px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.06);
     display:flex;
     flex-direction:column;
-    gap:4px;
+    gap:3px;
   }
-  .casing .field-block .k{
-    font-size:10px;
-    color:var(--muted);
+  .field-block .k{
+    font-size:9px;
+    color:#c9a96b;
     text-transform:uppercase;
-    letter-spacing:.08em;
+    letter-spacing:.1em;
   }
-  .casing .field-block .v{
-    font-size:16px;
-    font-weight:600;
+  .field-block .v{
+    font-size:15px;
+    font-weight:700;
     font-family:"SF Mono",Consolas,monospace;
-    letter-spacing:.06em;
+    letter-spacing:.05em;
+    color:var(--screen-fg);
   }
   .indicator-chip{
     display:inline-flex;
     align-items:center;
     gap:5px;
-    padding:3px 8px;
+    padding:3px 9px;
     border-radius:999px;
     font-size:11px;
-    border:1px solid var(--border);
+    border:1px solid rgba(255,255,255,.12);
     margin-right:4px;
+    color:var(--muted);
   }
   .indicator-chip .dot{
     width:7px;height:7px;border-radius:50%;
-    background:#333;
+    background:#3a3140;
   }
   .indicator-chip.lit{
-    color:var(--success);
-    border-color:var(--success);
+    color:var(--led-green);
+    border-color:var(--led-green);
   }
   .indicator-chip.lit .dot{
-    background:var(--success);
-    box-shadow:0 0 6px var(--success);
+    background:var(--led-green);
+    box-shadow:0 0 6px var(--led-green);
   }
 
   .grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-    gap:14px;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:12px;
   }
   .module-card{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:12px;
+    background:linear-gradient(160deg,var(--bezel-2),var(--bezel));
+    border-radius:14px;
     padding:12px;
     display:flex;
     flex-direction:column;
     gap:10px;
-    transition:border-color .2s ease;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.5), 0 3px 0 rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.05);
   }
   .module-card.solved{
-    border-color:var(--success);
-    box-shadow:0 0 0 1px rgba(53,208,127,.25);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.5), 0 3px 0 rgba(0,0,0,.35), 0 0 0 2px var(--success);
   }
   .module-head{
     display:flex;
     justify-content:space-between;
     align-items:center;
   }
+  .module-head .title-wrap{
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .led-dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:#3a1414;
+  }
+  .led-dot.solved{
+    background:var(--led-green);
+    box-shadow:0 0 8px var(--led-green);
+  }
   .module-head h3{
     margin:0;
-    font-size:12px;
-    letter-spacing:.06em;
+    font-size:11px;
+    letter-spacing:.08em;
     text-transform:uppercase;
-    color:var(--muted);
+    color:#c8bfd6;
   }
   .pill{
     font-size:10px;
     padding:2px 8px;
     border-radius:999px;
-    border:1px solid var(--border);
+    border:1px solid rgba(255,255,255,.15);
     color:var(--muted);
   }
   .pill.solved{
@@ -246,34 +320,43 @@
   }
 
   /* wires */
+  .wire-screen{
+    background:var(--screen);
+    border-radius:10px;
+    padding:10px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.7);
+  }
   .wire-row{
     display:flex;
     align-items:center;
     gap:8px;
-    padding:6px 4px;
-    border-radius:8px;
-    cursor:pointer;
   }
-  .wire-row:hover{background:rgba(255,255,255,.03);}
-  .wire-row.cut{cursor:default;opacity:.5;}
-  .wire-bar{
-    flex:1;
-    height:10px;
-    border-radius:6px;
-    position:relative;
-  }
-  .wire-bar.cut::after{
-    content:'';
-    position:absolute;
-    left:50%;top:-4px;
-    width:2px;height:18px;
-    background:#000;
-    transform:translateX(-50%);
-  }
-  .wire-label{
+  .wire-idx{
     font-size:11px;
-    color:var(--muted);
-    width:34px;
+    color:#8a7f96;
+    width:14px;
+  }
+  .wire-svg{
+    flex:1;
+    height:24px;
+  }
+  .wire-line{
+    fill:none;
+    stroke-width:5;
+    stroke-linecap:round;
+    transition:opacity .2s ease;
+  }
+  .wire-line.dim{opacity:.28;}
+  .wire-line.is-cut{opacity:.35;stroke-dasharray:4 6;}
+  .wire-hit{fill:none;stroke:transparent;stroke-width:22;}
+  .wire-name{
+    font-size:11px;
+    color:#c8bfd6;
+    width:56px;
+    text-align:right;
   }
 
   /* keypad */
@@ -283,43 +366,79 @@
     gap:8px;
   }
   .keypad-btn{
-    background:#050811;
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:10px 6px;
+    background:linear-gradient(160deg,var(--tan-1),var(--tan-2));
+    border:none;
+    border-radius:10px;
+    padding:12px 6px;
     text-align:center;
     cursor:pointer;
     display:flex;
     flex-direction:column;
     gap:2px;
     align-items:center;
+    color:var(--tan-fg);
+    box-shadow:0 3px 0 var(--tan-shadow), inset 0 1px 0 rgba(255,255,255,.6);
   }
+  .keypad-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tan-shadow), inset 0 1px 0 rgba(255,255,255,.6);}
   .keypad-btn .glyph{font-size:22px;}
-  .keypad-btn .name{font-size:10px;color:var(--muted);}
+  .keypad-btn .name{font-size:10px;opacity:.75;}
   .keypad-btn.done{
-    border-color:var(--success);
-    color:var(--success);
+    background:linear-gradient(160deg,#bfe9c9,#7fca90);
+    box-shadow:0 3px 0 #4c9a5c, inset 0 1px 0 rgba(255,255,255,.6);
   }
-  .keypad-btn.done .name{color:var(--success);}
   .keypad-btn:disabled{cursor:not-allowed;}
 
   /* button module */
+  .button-plate{
+    position:relative;
+    background:linear-gradient(160deg,var(--case-1),var(--case-2));
+    border-radius:14px;
+    padding:26px 14px 14px;
+    display:flex;
+    justify-content:center;
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.5), inset 0 -6px 10px rgba(40,30,55,.35);
+  }
+  .button-pegs{
+    position:absolute;
+    top:6px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:16px;
+  }
+  .button-pegs span{
+    width:10px;height:16px;border-radius:4px;
+    background:linear-gradient(180deg,#93a7e0,#5670ab);
+    box-shadow:0 1px 2px rgba(0,0,0,.4);
+  }
   .push-btn{
-    width:100%;
-    padding:22px 10px;
-    border-radius:10px;
+    width:120px;
+    height:120px;
+    border-radius:50%;
     border:none;
-    font-size:14px;
-    font-weight:700;
     cursor:pointer;
-    color:#111;
+    position:relative;
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255,255,255,.85), rgba(255,255,255,0) 44%),
+      var(--btn-color);
+    box-shadow:0 8px 0 rgba(0,0,0,.35), 0 10px 18px rgba(0,0,0,.45), inset 0 -6px 10px rgba(0,0,0,.22);
+    font-weight:800;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    transition:transform .08s ease, box-shadow .08s ease;
     user-select:none;
     touch-action:none;
   }
   .push-btn.held{
-    transform:scale(.97);
-    box-shadow:inset 0 0 0 3px rgba(0,0,0,.35);
+    transform:translateY(6px);
+    box-shadow:0 2px 0 rgba(0,0,0,.35), 0 4px 8px rgba(0,0,0,.4), inset 0 -4px 8px rgba(0,0,0,.3);
   }
+  .push-btn:disabled{cursor:not-allowed;opacity:.6;}
+  .push-label{font-size:14px;}
+  .push-color{font-size:10px;opacity:.8;}
   .btn-meta{
     font-size:11px;
     color:var(--muted);
@@ -332,16 +451,27 @@
     gap:8px;
   }
   .simon-btn{
-    height:52px;
-    border-radius:8px;
-    border:2px solid transparent;
+    background:linear-gradient(160deg,var(--tan-1),var(--tan-2));
+    border:none;
+    border-radius:12px;
+    padding:10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
     cursor:pointer;
-    opacity:.75;
+    box-shadow:0 3px 0 var(--tan-shadow), inset 0 1px 0 rgba(255,255,255,.5);
   }
+  .simon-btn:active{transform:translateY(2px);}
+  .simon-swatch{
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    box-shadow:inset 0 2px 3px rgba(0,0,0,.3), 0 1px 0 rgba(255,255,255,.4);
+  }
+  .simon-name{font-size:10px;color:var(--tan-fg);}
   .simon-btn.flash{
-    opacity:1;
-    box-shadow:0 0 18px currentColor;
-    border-color:#fff;
+    box-shadow:0 0 0 3px #fff, 0 0 22px 2px var(--flash-color), 0 3px 0 var(--tan-shadow);
   }
   .simon-progress{
     font-size:11px;
@@ -349,16 +479,30 @@
   }
 
   /* signal */
-  .signal-lamp{
-    width:100%;
-    height:44px;
-    border-radius:8px;
-    background:#1a1e29;
-    border:1px solid var(--border);
+  .led-plate{
+    background:var(--screen);
+    border-radius:10px;
+    padding:12px;
+    display:flex;
+    justify-content:center;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.75);
   }
-  .signal-lamp.on{
-    background:var(--warn);
-    box-shadow:0 0 20px var(--warn);
+  .led-cells{
+    display:flex;
+    gap:5px;
+    align-items:center;
+  }
+  .led-cell{
+    height:16px;
+    border-radius:3px;
+    background:#3a1414;
+    transition:background .1s ease, box-shadow .1s ease;
+  }
+  .led-cell.dot{width:10px;}
+  .led-cell.dash{width:24px;}
+  .led-cell.lit{
+    background:var(--led-amber);
+    box-shadow:0 0 10px var(--led-amber), 0 0 3px #fff;
   }
   .freq-row{
     display:flex;
@@ -366,23 +510,23 @@
     gap:8px;
     justify-content:center;
   }
-  .freq-val{
+  .freq-screen{
+    background:var(--screen);
+    border-radius:8px;
+    padding:8px 14px;
     font-family:"SF Mono",Consolas,monospace;
-    font-size:16px;
-    min-width:70px;
+    font-size:17px;
+    color:var(--led-amber);
+    text-shadow:0 0 8px rgba(255,122,60,.7);
+    min-width:76px;
     text-align:center;
-  }
-
-  .module-actions{
-    display:flex;
-    gap:6px;
-    flex-wrap:wrap;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.7);
   }
 
   #overlay{
     position:fixed;
     inset:0;
-    background:rgba(3,4,8,.92);
+    background:rgba(10,3,5,.94);
     display:flex;
     align-items:center;
     justify-content:center;
@@ -400,8 +544,9 @@
     pointer-events:auto;
   }
   #overlay h2{
-    font-size:32px;
+    font-size:34px;
     margin:0;
+    text-shadow:0 0 20px currentColor;
   }
   #overlay.won h2{color:var(--success);}
   #overlay.lost h2{color:var(--danger);}
@@ -435,8 +580,8 @@
     <small>しゃべって協力、解除せよ</small>
   </div>
   <div class="hud" id="hud" hidden>
-    <div class="strikes" id="strikes"></div>
-    <div class="timer" id="timer">00:00</div>
+    <div class="strikes-plate" id="strikes"></div>
+    <div class="timer-plate"><div class="timer" id="timer">00:00</div></div>
     <button class="btn sub" id="btn-reset">中断してリセット</button>
   </div>
 </header>
@@ -464,8 +609,11 @@
   </div>
 
   <div id="play-area" hidden>
-    <div class="casing" id="casing"></div>
-    <div class="grid" id="grid"></div>
+    <div class="bomb-shell">
+      <div class="bolt tl"></div><div class="bolt tr"></div><div class="bolt bl"></div><div class="bolt br"></div>
+      <div class="casing" id="casing"></div>
+      <div class="grid" id="grid"></div>
+    </div>
   </div>
 </main>
 
@@ -482,7 +630,7 @@
 
   const WIRE_COLORS = ['red','blue','yellow','black','white'];
   const WIRE_COLOR_LABEL = {red:'赤', blue:'青', yellow:'黄', black:'黒', white:'白'};
-  const WIRE_COLOR_HEX = {red:'#e6483c', blue:'#3a8bff', yellow:'#f4c93a', black:'#3a3f4b', white:'#eef0f4'};
+  const WIRE_COLOR_HEX = {red:'#ff5a4a', blue:'#5a8bff', yellow:'#f4c93a', black:'#8a7f96', white:'#f2e9d8'};
 
   const KEYPAD_SETS = [
     {name:'A', symbols:[{s:'♠',n:'スペード'},{s:'♣',n:'クラブ'},{s:'♥',n:'ハート'},{s:'♦',n:'ダイヤ'},{s:'☘',n:'クローバー'},{s:'✿',n:'花'}]},
@@ -492,12 +640,14 @@
   ];
 
   const BUTTON_COLORS = ['red','blue','yellow','white','black'];
-  const BUTTON_COLOR_HEX = {red:'#e6483c', blue:'#3a8bff', yellow:'#f4c93a', white:'#eef0f4', black:'#3a3f4b'};
+  const BUTTON_COLOR_HEX = {red:'#ff5a4a', blue:'#5a8bff', yellow:'#f4c93a', white:'#f2e9d8', black:'#332a3a'};
   const BUTTON_COLOR_LABEL = {red:'赤', blue:'青', yellow:'黄', white:'白', black:'黒'};
+  const BUTTON_DARK_BG = {black:true, blue:true, red:false, white:false, yellow:false};
   const BUTTON_LABELS = ['中止','起動','保留','解除'];
 
   const SIMON_COLORS = ['red','green','blue','yellow'];
-  const SIMON_HEX = {red:'#e6483c', green:'#35d07f', blue:'#3a8bff', yellow:'#f4c93a'};
+  const SIMON_HEX = {red:'#ff5a4a', green:'#4be07a', blue:'#5a8bff', yellow:'#f4c93a'};
+  const SIMON_LABEL = {red:'赤', green:'緑', blue:'青', yellow:'黄'};
   const SIMON_MAP_VOWEL = {red:'blue', blue:'red', green:'yellow', yellow:'green'};
   const SIMON_MAP_NOVOWEL = {red:'yellow', yellow:'red', green:'blue', blue:'green'};
 
@@ -596,12 +746,34 @@
     return 3;
   }
 
+  function wavePath(seed){
+    const w = 200, h = 26;
+    const segments = 5;
+    const midY = h/2;
+    const amp = h*0.32;
+    const pts = [];
+    for(let i=0;i<=segments;i++){
+      const x = (w/segments)*i;
+      const y = midY + Math.sin(seed + i*1.35)*amp;
+      pts.push([x,y]);
+    }
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for(let i=1;i<pts.length;i++){
+      const px=pts[i-1][0], py=pts[i-1][1];
+      const cx=pts[i][0], cy=pts[i][1];
+      const mx=((px+cx)/2).toFixed(1);
+      d += ` Q${mx},${py.toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}`;
+    }
+    return d;
+  }
+
   function makeWiresModule(edgework){
     const count = 3 + rand(4);
     const wires = [];
     for(let i=0;i<count;i++) wires.push(pick(WIRE_COLORS));
     const cutIndex = computeWireCut(wires, edgework);
-    return {type:'wires', wires, cutIndex, cutAt:null, solved:false};
+    const wireSeeds = wires.map((c,i)=> i*1.9 + rand(60)/10);
+    return {type:'wires', wires, wireSeeds, cutIndex, cutAt:null, solved:false};
   }
 
   function makeKeypadModule(){
@@ -768,20 +940,48 @@
   function buildWiresCard(module){
     const card = document.createElement('div');
     card.appendChild(head('wires', module));
-    const body = document.createElement('div');
+    const screen = document.createElement('div');
+    screen.className = 'wire-screen';
+    const svgNS = 'http://www.w3.org/2000/svg';
+
     module.wires.forEach((color,idx)=>{
       const row = document.createElement('div');
-      row.className = 'wire-row' + (module.cutAt!==null ? ' cut' : '');
-      row.innerHTML = `<span class="wire-label">${idx+1}.</span>`;
-      const bar = document.createElement('div');
-      bar.className = 'wire-bar' + (module.cutAt===idx ? ' cut' : '');
-      bar.style.background = WIRE_COLOR_HEX[color];
-      const name = document.createElement('span');
-      name.className = 'wire-label';
-      name.textContent = WIRE_COLOR_LABEL[color];
-      row.appendChild(bar);
-      row.appendChild(name);
+      row.className = 'wire-row';
+
+      const idxLabel = document.createElement('span');
+      idxLabel.className = 'wire-idx';
+      idxLabel.textContent = idx+1;
+
+      const svg = document.createElementNS(svgNS,'svg');
+      svg.setAttribute('viewBox','0 0 200 26');
+      svg.setAttribute('preserveAspectRatio','none');
+      svg.classList.add('wire-svg');
+      const d = wavePath(module.wireSeeds[idx]);
+
+      const hit = document.createElementNS(svgNS,'path');
+      hit.setAttribute('d', d);
+      hit.setAttribute('class','wire-hit');
+
+      const line = document.createElementNS(svgNS,'path');
+      line.setAttribute('d', d);
+      line.setAttribute('class','wire-line');
+      line.setAttribute('stroke', WIRE_COLOR_HEX[color]);
+      if(module.cutAt===idx) line.classList.add('is-cut');
+      else if(module.cutAt!==null) line.classList.add('dim');
+
+      svg.appendChild(hit);
+      svg.appendChild(line);
+
+      const nameLabel = document.createElement('span');
+      nameLabel.className = 'wire-name';
+      nameLabel.textContent = WIRE_COLOR_LABEL[color] + (module.cutAt===idx ? ' ✂' : '');
+
+      row.appendChild(idxLabel);
+      row.appendChild(svg);
+      row.appendChild(nameLabel);
+
       if(module.cutAt===null){
+        row.style.cursor = 'pointer';
         row.addEventListener('click', ()=>{
           if(game.status!=='playing') return;
           module.cutAt = idx;
@@ -794,9 +994,10 @@
           renderAll();
         });
       }
-      body.appendChild(row);
+      screen.appendChild(row);
     });
-    card.appendChild(body);
+
+    card.appendChild(screen);
     return card;
   }
 
@@ -839,18 +1040,27 @@
   function buildButtonCard(module){
     const card = document.createElement('div');
     card.appendChild(head('button', module));
+
+    const plate = document.createElement('div');
+    plate.className = 'button-plate';
+    const pegs = document.createElement('div');
+    pegs.className = 'button-pegs';
+    pegs.innerHTML = '<span></span><span></span>';
+    plate.appendChild(pegs);
+
     const btn = document.createElement('button');
     btn.className = 'push-btn';
-    btn.style.background = BUTTON_COLOR_HEX[module.color];
+    btn.style.setProperty('--btn-color', BUTTON_COLOR_HEX[module.color]);
+    btn.style.color = BUTTON_DARK_BG[module.color] ? '#f5f1fa' : '#241a10';
     btn.disabled = module.solved;
-    btn.textContent = `${module.label}（${BUTTON_COLOR_LABEL[module.color]}）`;
+    btn.innerHTML = `<span class="push-label">${module.label}</span><span class="push-color">${BUTTON_COLOR_LABEL[module.color]}</span>`;
 
-    function down(e){
+    function down(){
       if(game.status!=='playing' || module.solved) return;
       module.pressStart = Date.now();
       btn.classList.add('held');
     }
-    function up(e){
+    function up(){
       if(game.status!=='playing' || module.solved || module.pressStart===null) return;
       const held = Date.now() - module.pressStart;
       module.pressStart = null;
@@ -873,9 +1083,11 @@
     btn.addEventListener('pointerdown', down);
     btn.addEventListener('pointerup', up);
     btn.addEventListener('pointercancel', up);
-    btn.addEventListener('pointerleave', e=>{ if(module.pressStart!==null) up(e); });
+    btn.addEventListener('pointerleave', ()=>{ if(module.pressStart!==null) up(); });
 
-    card.appendChild(btn);
+    plate.appendChild(btn);
+    card.appendChild(plate);
+
     const meta = document.createElement('div');
     meta.className = 'btn-meta';
     meta.textContent = '短く押してすぐ離すか、押し続けてタイミングを見て離す。';
@@ -899,9 +1111,9 @@
       const b = document.createElement('button');
       b.className = 'simon-btn';
       b.dataset.color = color;
-      b.style.background = SIMON_HEX[color];
-      b.style.color = SIMON_HEX[color];
+      b.style.setProperty('--flash-color', SIMON_HEX[color]);
       b.disabled = module.solved;
+      b.innerHTML = `<span class="simon-swatch" style="background:${SIMON_HEX[color]}"></span><span class="simon-name">${SIMON_LABEL[color]}</span>`;
       b.addEventListener('click', ()=>{
         if(game.status!=='playing' || module.solved) return;
         const idx = module.input.length;
@@ -954,9 +1166,17 @@
     const card = document.createElement('div');
     card.appendChild(head('signal', module));
 
-    const lamp = document.createElement('div');
-    lamp.className = 'signal-lamp';
-    card.appendChild(lamp);
+    const ledPlate = document.createElement('div');
+    ledPlate.className = 'led-plate';
+    const cellsWrap = document.createElement('div');
+    cellsWrap.className = 'led-cells';
+    module.pattern.forEach(sym=>{
+      const cell = document.createElement('span');
+      cell.className = 'led-cell ' + (sym==='dash' ? 'dash' : 'dot');
+      cellsWrap.appendChild(cell);
+    });
+    ledPlate.appendChild(cellsWrap);
+    card.appendChild(ledPlate);
 
     const playBtn = document.createElement('button');
     playBtn.className = 'btn sub';
@@ -964,6 +1184,7 @@
     playBtn.disabled = module.solved;
     card.appendChild(playBtn);
     playBtn.addEventListener('click', ()=>{
+      const cells = cellsWrap.querySelectorAll('.led-cell');
       playBtn.disabled = true;
       let i = 0;
       function step(){
@@ -972,9 +1193,9 @@
           return;
         }
         const dur = module.pattern[i]==='dash' ? 650 : 280;
-        lamp.classList.add('on');
+        cells[i].classList.add('lit');
         setTimeout(()=>{
-          lamp.classList.remove('on');
+          cells[i].classList.remove('lit');
           i++;
           setTimeout(step, 250);
         }, dur);
@@ -989,7 +1210,7 @@
     down.textContent = '▼';
     down.disabled = module.solved;
     const val = document.createElement('div');
-    val.className = 'freq-val';
+    val.className = 'freq-screen';
     val.textContent = FREQ_LIST[module.freqIndex];
     const up = document.createElement('button');
     up.className = 'btn sub';
@@ -1032,7 +1253,13 @@
   function head(type, module){
     const h = document.createElement('div');
     h.className = 'module-head';
-    h.innerHTML = `<h3>${MODULE_LABELS[type]}</h3><span class="pill${module.solved?' solved':''}">${module.solved?'解除済み':'未解決'}</span>`;
+    h.innerHTML = `
+      <div class="title-wrap">
+        <span class="led-dot${module.solved ? ' solved' : ''}"></span>
+        <h3>${MODULE_LABELS[type]}</h3>
+      </div>
+      <span class="pill${module.solved?' solved':''}">${module.solved?'解除済み':'未解決'}</span>
+    `;
     return h;
   }
 
