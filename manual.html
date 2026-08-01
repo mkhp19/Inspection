@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>解除マニュアル</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --bg:#0b0c10;
+    --fg:#f5f5f7;
+    --muted:#a0a4ad;
+    --card:#141821;
+    --accent:#3a8bff;
+    --border:#272b36;
+    --danger:#ff5c7a;
+    --success:#35d07f;
+    --warn:#f4c93a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;
+    background:radial-gradient(circle at top,#1d2333 0,#05060a 55%);
+    color:var(--fg);
+  }
+  header{
+    padding:14px 18px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(90deg,#111726,#101521);
+    position:sticky;
+    top:0;
+  }
+  header h1{margin:0;font-size:18px;}
+  header small{color:var(--muted);font-size:12px;}
+  header a{color:var(--accent);font-size:12px;}
+  main{
+    max-width:840px;
+    margin:0 auto;
+    padding:18px;
+  }
+  section{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:18px;
+  }
+  section h2{
+    margin:0 0 10px;
+    font-size:15px;
+    border-bottom:1px solid var(--border);
+    padding-bottom:8px;
+  }
+  section p{
+    font-size:13px;
+    line-height:1.8;
+    color:var(--muted);
+  }
+  section ol, section ul{
+    font-size:13px;
+    line-height:1.9;
+    padding-left:20px;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+    margin:8px 0 14px;
+  }
+  th,td{
+    border:1px solid var(--border);
+    padding:5px 7px;
+    text-align:left;
+  }
+  th{
+    background:#1c2230;
+    color:var(--muted);
+    font-weight:500;
+  }
+  .glyph{font-size:18px;margin-right:4px;}
+  .tag{
+    display:inline-block;
+    padding:2px 7px;
+    border-radius:999px;
+    font-size:11px;
+    border:1px solid var(--border);
+    color:var(--muted);
+  }
+  code{
+    background:#050811;
+    padding:1px 5px;
+    border-radius:5px;
+    font-size:12px;
+  }
+  .pattern{
+    font-family:"SF Mono",Consolas,monospace;
+    letter-spacing:2px;
+    font-size:15px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>解除マニュアル</h1>
+  <small>専門家役だけがこのページを見てください。爆弾の画面は見ないこと。 ／ <a href="bomb-game.html">爆弾画面はこちら</a></small>
+</header>
+
+<main>
+  <section>
+    <h2>基本ルール</h2>
+    <p>
+      解除者は爆弾（別画面）だけを見て、モジュールの見た目（色・記号・文字など）とボム情報（シリアル番号・電池の数・インジケーター）を
+      口頭であなたに伝えます。あなたはこのマニュアルの表を使って正しい操作を判定し、解除者に指示を出してください。
+      ミスをするとストライク（最大3回で爆発）が増えます。全モジュールを解除するとクリアです。
+    </p>
+  </section>
+
+  <section>
+    <h2>1. 配線モジュール（配線 / wires）</h2>
+    <p>解除者に「線は何本あるか」「左から順に何色か」を聞いてください。同時にシリアル番号の最後の数字（奇数/偶数）、電池の数も必要になる場合があります。</p>
+
+    <p><strong>3本の場合：</strong>上から順に最初に当てはまるものを適用</p>
+    <ol>
+      <li>赤が1本もない → <strong>2本目</strong>を切る</li>
+      <li>最後の線が白 → <strong>最後の線</strong>を切る</li>
+      <li>青が2本以上 → <strong>最後の青</strong>を切る</li>
+      <li>それ以外 → <strong>最後の線</strong>を切る</li>
+    </ol>
+
+    <p><strong>4本の場合：</strong></p>
+    <ol>
+      <li>赤が2本以上あり、かつシリアル番号の最後の数字が奇数 → <strong>最後の赤</strong>を切る</li>
+      <li>最後の線が黄で赤が1本もない → <strong>1本目</strong>を切る</li>
+      <li>青がちょうど1本 → <strong>1本目</strong>を切る</li>
+      <li>黄が2本以上 → <strong>最後の線</strong>を切る</li>
+      <li>それ以外 → <strong>2本目</strong>を切る</li>
+    </ol>
+
+    <p><strong>5本の場合：</strong></p>
+    <ol>
+      <li>最後の線が黒で、電池が1個以上 → <strong>4本目</strong>を切る</li>
+      <li>赤がちょうど1本で黄が2本以上 → <strong>1本目</strong>を切る</li>
+      <li>黒が1本もない → <strong>2本目</strong>を切る</li>
+      <li>白がちょうど1本 → <strong>3本目</strong>を切る</li>
+      <li>白が2本以上 → <strong>最後の白</strong>を切る</li>
+      <li>それ以外 → <strong>5本目</strong>を切る</li>
+    </ol>
+
+    <p><strong>6本の場合：</strong></p>
+    <ol>
+      <li>黄が1本もなく、シリアル番号に母音（A/E/I/O/U）が含まれない → <strong>3本目</strong>を切る</li>
+      <li>黄がちょうど1本で白が2本以上 → <strong>4本目</strong>を切る</li>
+      <li>赤が1本もない → <strong>6本目</strong>を切る</li>
+      <li>それ以外 → <strong>4本目</strong>を切る</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>2. キーパッドモジュール</h2>
+    <p>解除者に見えている4つの記号を伝えてもらってください（形の名前でもOK）。4つとも下のどれか1つの系統に含まれます。系統が分かったら、その系統内で<strong>上から下の順番</strong>に押すよう指示してください。</p>
+
+    <table>
+      <thead><tr><th>系統A</th><th>系統B</th><th>系統C</th><th>系統D</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="glyph">♠</span>スペード</td>
+          <td><span class="glyph">★</span>星</td>
+          <td><span class="glyph">Ω</span>オメガ</td>
+          <td><span class="glyph">⌘</span>コマンド</td>
+        </tr>
+        <tr>
+          <td><span class="glyph">♣</span>クラブ</td>
+          <td><span class="glyph">☾</span>三日月</td>
+          <td><span class="glyph">Ψ</span>プサイ</td>
+          <td><span class="glyph">⌥</span>オプション</td>
+        </tr>
+        <tr>
+          <td><span class="glyph">♥</span>ハート</td>
+          <td><span class="glyph">☀</span>太陽</td>
+          <td><span class="glyph">Δ</span>デルタ</td>
+          <td><span class="glyph">⏚</span>アース</td>
+        </tr>
+        <tr>
+          <td><span class="glyph">♦</span>ダイヤ</td>
+          <td><span class="glyph">☂</span>傘</td>
+          <td><span class="glyph">Σ</span>シグマ</td>
+          <td><span class="glyph">☯</span>陰陽</td>
+        </tr>
+        <tr>
+          <td><span class="glyph">☘</span>クローバー</td>
+          <td><span class="glyph">❄</span>雪</td>
+          <td><span class="glyph">Φ</span>ファイ</td>
+          <td><span class="glyph">☎</span>電話</td>
+        </tr>
+        <tr>
+          <td><span class="glyph">✿</span>花</td>
+          <td><span class="glyph">⚑</span>旗</td>
+          <td><span class="glyph">Λ</span>ラムダ</td>
+          <td><span class="glyph">✈</span>飛行機</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>例：見えている4つが「ハート・クローバー・スペード・ダイヤ」なら系統Aと判定。押す順番は表の上から下の並び ＝ スペード→ハート→ダイヤ→クローバー。</p>
+  </section>
+
+  <section>
+    <h2>3. ボタンモジュール</h2>
+    <p>解除者にボタンの<strong>色</strong>と<strong>書かれている文字</strong>を聞いてください。電池の数とインジケーターも必要です。上から順に最初に当てはまるものを適用してください。</p>
+    <ol>
+      <li>文字が「中止」で色が青 → <strong>長押し</strong>し、タイマー表示のどこかに「1」が出た瞬間に離す</li>
+      <li>文字が「中止」（色は青以外） → <strong>すぐ離す</strong>（軽くタップ）</li>
+      <li>電池が2個以上あり、文字が「起動」 → <strong>すぐ離す</strong></li>
+      <li>色が白で、インジケーター「CAR」がある（点灯・消灯を問わない） → <strong>長押し</strong>し、「3」が出た瞬間に離す</li>
+      <li>電池が3個より多い（4個） → <strong>長押し</strong>し、「7」が出た瞬間に離す</li>
+      <li>色が黄 → <strong>長押し</strong>し、「5」が出た瞬間に離す</li>
+      <li>インジケーター「FRK」が点灯している → <strong>すぐ離す</strong></li>
+      <li>それ以外すべて → <strong>長押し</strong>し、「1」が出た瞬間に離す</li>
+    </ol>
+    <p>「タイマー表示に◯が出た瞬間」とは、画面上部のタイマー（分:秒）の中にその数字が現れた瞬間のことです。</p>
+  </section>
+
+  <section>
+    <h2>4. カラーコードモジュール（simon）</h2>
+    <p>解除者に、光った色の並び順を伝えてもらってください。シリアル番号に母音（A/E/I/O/U）が含まれるかどうかで対応表が変わります。</p>
+
+    <table>
+      <thead><tr><th colspan="2">母音を含む場合</th><th colspan="2">母音を含まない場合</th></tr></thead>
+      <tbody>
+        <tr><td>光った色</td><td>押す色</td><td>光った色</td><td>押す色</td></tr>
+        <tr><td>赤</td><td>青</td><td>赤</td><td>黄</td></tr>
+        <tr><td>青</td><td>赤</td><td>黄</td><td>赤</td></tr>
+        <tr><td>緑</td><td>黄</td><td>緑</td><td>青</td></tr>
+        <tr><td>黄</td><td>緑</td><td>青</td><td>緑</td></tr>
+      </tbody>
+    </table>
+    <p>光った順番のまま、それぞれを変換した色を順番に押すよう指示してください。</p>
+  </section>
+
+  <section>
+    <h2>5. 信号ランプモジュール</h2>
+    <p>解除者にランプの点灯パターン（短い点灯＝●、長い点灯＝▬）を伝えてもらい、下の表から一致する単語を探して周波数を伝えてください。解除者はその周波数に合わせて確定します。</p>
+    <table>
+      <thead><tr><th>単語</th><th>パターン</th><th>周波数</th></tr></thead>
+      <tbody>
+        <tr><td>ALFA</td><td class="pattern">● ▬ ● ●</td><td>1.500</td></tr>
+        <tr><td>BRAVO</td><td class="pattern">▬ ● ● ▬ ●</td><td>2.000</td></tr>
+        <tr><td>CHARM</td><td class="pattern">▬ ● ▬ ● ●</td><td>2.500</td></tr>
+        <tr><td>DELTA</td><td class="pattern">▬ ● ● ● ▬</td><td>3.000</td></tr>
+        <tr><td>ECHO</td><td class="pattern">● ▬ ▬ ●</td><td>3.500</td></tr>
+        <tr><td>FOXTR</td><td class="pattern">● ● ▬ ▬ ●</td><td>4.000</td></tr>
+        <tr><td>GOLF</td><td class="pattern">▬ ▬ ● ▬</td><td>4.500</td></tr>
+        <tr><td>HOTEL</td><td class="pattern">● ● ● ● ▬</td><td>5.000</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>爆弾解除ゲーム</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --bg:#0b0c10;
+    --fg:#f5f5f7;
+    --muted:#a0a4ad;
+    --card:#141821;
+    --accent:#3a8bff;
+    --accent-soft:rgba(58,139,255,.2);
+    --border:#272b36;
+    --danger:#ff5c7a;
+    --success:#35d07f;
+    --warn:#f4c93a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;
+    background:radial-gradient(circle at top,#1d2333 0,#05060a 55%);
+    color:var(--fg);
+    min-height:100vh;
+  }
+  header{
+    padding:12px 18px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    background:linear-gradient(90deg,#111726,#101521);
+    position:sticky;
+    top:0;
+    z-index:5;
+  }
+  header h1{
+    margin:0;
+    font-size:16px;
+    letter-spacing:.04em;
+  }
+  header small{
+    color:var(--muted);
+    font-size:11px;
+    display:block;
+    margin-top:2px;
+  }
+  .hud{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .hud .timer{
+    font-size:26px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.03em;
+  }
+  .hud .timer.danger{
+    color:var(--danger);
+    animation:pulse 1s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:.4;}
+  }
+  .strikes{
+    display:flex;
+    gap:4px;
+  }
+  .strike-dot{
+    width:14px;
+    height:14px;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:#1a1e29;
+  }
+  .strike-dot.on{
+    background:var(--danger);
+    box-shadow:0 0 8px var(--danger);
+  }
+  .btn{
+    border:none;
+    border-radius:999px;
+    padding:8px 16px;
+    font-size:12px;
+    cursor:pointer;
+    background:var(--accent);
+    color:#fff;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.5);
+    transition:transform .08s ease,box-shadow .08s ease;
+    white-space:nowrap;
+    text-decoration:none;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn.sub{
+    background:transparent;
+    color:var(--muted);
+    box-shadow:none;
+    border:1px solid var(--border);
+  }
+  .btn.danger{background:var(--danger);}
+
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:16px;
+  }
+
+  .intro{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:16px;
+    font-size:13px;
+    line-height:1.7;
+    color:var(--muted);
+  }
+  .intro strong{color:var(--fg);}
+
+  .setup-panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    align-items:flex-start;
+  }
+  .setup-panel label{
+    font-size:12px;
+    color:var(--muted);
+    display:block;
+    margin-bottom:6px;
+  }
+  select{
+    border-radius:8px;
+    border:1px solid #222633;
+    padding:8px 10px;
+    font-size:13px;
+    background:#050811;
+    color:var(--fg);
+  }
+
+  .casing{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:16px;
+  }
+  .casing .field-block{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .casing .field-block .k{
+    font-size:10px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+  .casing .field-block .v{
+    font-size:16px;
+    font-weight:600;
+    font-family:"SF Mono",Consolas,monospace;
+    letter-spacing:.06em;
+  }
+  .indicator-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:3px 8px;
+    border-radius:999px;
+    font-size:11px;
+    border:1px solid var(--border);
+    margin-right:4px;
+  }
+  .indicator-chip .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:#333;
+  }
+  .indicator-chip.lit{
+    color:var(--success);
+    border-color:var(--success);
+  }
+  .indicator-chip.lit .dot{
+    background:var(--success);
+    box-shadow:0 0 6px var(--success);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:14px;
+  }
+  .module-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    transition:border-color .2s ease;
+  }
+  .module-card.solved{
+    border-color:var(--success);
+    box-shadow:0 0 0 1px rgba(53,208,127,.25);
+  }
+  .module-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .module-head h3{
+    margin:0;
+    font-size:12px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .pill{
+    font-size:10px;
+    padding:2px 8px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    color:var(--muted);
+  }
+  .pill.solved{
+    color:var(--success);
+    border-color:var(--success);
+  }
+
+  /* wires */
+  .wire-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 4px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .wire-row:hover{background:rgba(255,255,255,.03);}
+  .wire-row.cut{cursor:default;opacity:.5;}
+  .wire-bar{
+    flex:1;
+    height:10px;
+    border-radius:6px;
+    position:relative;
+  }
+  .wire-bar.cut::after{
+    content:'';
+    position:absolute;
+    left:50%;top:-4px;
+    width:2px;height:18px;
+    background:#000;
+    transform:translateX(-50%);
+  }
+  .wire-label{
+    font-size:11px;
+    color:var(--muted);
+    width:34px;
+  }
+
+  /* keypad */
+  .keypad-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+  }
+  .keypad-btn{
+    background:#050811;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 6px;
+    text-align:center;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    align-items:center;
+  }
+  .keypad-btn .glyph{font-size:22px;}
+  .keypad-btn .name{font-size:10px;color:var(--muted);}
+  .keypad-btn.done{
+    border-color:var(--success);
+    color:var(--success);
+  }
+  .keypad-btn.done .name{color:var(--success);}
+  .keypad-btn:disabled{cursor:not-allowed;}
+
+  /* button module */
+  .push-btn{
+    width:100%;
+    padding:22px 10px;
+    border-radius:10px;
+    border:none;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    color:#111;
+    user-select:none;
+    touch-action:none;
+  }
+  .push-btn.held{
+    transform:scale(.97);
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.35);
+  }
+  .btn-meta{
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  /* simon */
+  .simon-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+  }
+  .simon-btn{
+    height:52px;
+    border-radius:8px;
+    border:2px solid transparent;
+    cursor:pointer;
+    opacity:.75;
+  }
+  .simon-btn.flash{
+    opacity:1;
+    box-shadow:0 0 18px currentColor;
+    border-color:#fff;
+  }
+  .simon-progress{
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  /* signal */
+  .signal-lamp{
+    width:100%;
+    height:44px;
+    border-radius:8px;
+    background:#1a1e29;
+    border:1px solid var(--border);
+  }
+  .signal-lamp.on{
+    background:var(--warn);
+    box-shadow:0 0 20px var(--warn);
+  }
+  .freq-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    justify-content:center;
+  }
+  .freq-val{
+    font-family:"SF Mono",Consolas,monospace;
+    font-size:16px;
+    min-width:70px;
+    text-align:center;
+  }
+
+  .module-actions{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+
+  #overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(3,4,8,.92);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:14px;
+    z-index:50;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
+    text-align:center;
+    padding:20px;
+  }
+  #overlay.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+  #overlay h2{
+    font-size:32px;
+    margin:0;
+  }
+  #overlay.won h2{color:var(--success);}
+  #overlay.lost h2{color:var(--danger);}
+  #overlay p{color:var(--muted);margin:0;}
+
+  #strike-flash{
+    position:fixed;
+    inset:0;
+    background:var(--danger);
+    opacity:0;
+    pointer-events:none;
+    z-index:40;
+    transition:opacity .12s ease;
+  }
+  #strike-flash.show{opacity:.25;}
+
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div id="strike-flash"></div>
+<div id="overlay">
+  <h2 id="overlay-title"></h2>
+  <p id="overlay-body"></p>
+  <button class="btn" id="btn-again">セットアップに戻る</button>
+</div>
+
+<header>
+  <div>
+    <h1>爆弾解除ゲーム</h1>
+    <small>しゃべって協力、解除せよ</small>
+  </div>
+  <div class="hud" id="hud" hidden>
+    <div class="strikes" id="strikes"></div>
+    <div class="timer" id="timer">00:00</div>
+    <button class="btn sub" id="btn-reset">中断してリセット</button>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <strong>遊び方：</strong>2人1組で遊びます。<strong>解除者役</strong>はこの画面（爆弾）だけを見て、内容を口頭で伝えます。
+    <strong>専門家役</strong>は画面を見ずに<a id="manual-link-inline" href="manual.html" target="_blank">解除マニュアル</a>だけを見て、解除者に指示を伝えます。
+    お互いの画面は絶対に見せ合わないでください。ストライク（ミス）が3回たまるか、タイマーが0になると爆発します。
+  </div>
+
+  <div class="setup-panel" id="setup-panel">
+    <div>
+      <label for="difficulty">難易度</label>
+      <select id="difficulty">
+        <option value="easy">かんたん（モジュール3個・4分）</option>
+        <option value="normal" selected>ふつう（モジュール5個・5分）</option>
+        <option value="hard">むずかしい（モジュール6個・5分30秒）</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="btn-start">爆弾を生成して開始</button>
+      <a class="btn sub" href="manual.html" target="_blank">マニュアルを別窓で開く</a>
+    </div>
+  </div>
+
+  <div id="play-area" hidden>
+    <div class="casing" id="casing"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<script>
+(function(){
+  const MAX_STRIKES = 3;
+  const DIFFICULTIES = {
+    easy:{label:'かんたん', moduleCount:3, time:240},
+    normal:{label:'ふつう', moduleCount:5, time:300},
+    hard:{label:'むずかしい', moduleCount:6, time:330}
+  };
+  const MODULE_TYPES = ['wires','keypad','button','simon','signal'];
+  const MODULE_LABELS = {wires:'配線', keypad:'キーパッド', button:'ボタン', simon:'カラーコード', signal:'信号ランプ'};
+
+  const WIRE_COLORS = ['red','blue','yellow','black','white'];
+  const WIRE_COLOR_LABEL = {red:'赤', blue:'青', yellow:'黄', black:'黒', white:'白'};
+  const WIRE_COLOR_HEX = {red:'#e6483c', blue:'#3a8bff', yellow:'#f4c93a', black:'#3a3f4b', white:'#eef0f4'};
+
+  const KEYPAD_SETS = [
+    {name:'A', symbols:[{s:'♠',n:'スペード'},{s:'♣',n:'クラブ'},{s:'♥',n:'ハート'},{s:'♦',n:'ダイヤ'},{s:'☘',n:'クローバー'},{s:'✿',n:'花'}]},
+    {name:'B', symbols:[{s:'★',n:'星'},{s:'☾',n:'三日月'},{s:'☀',n:'太陽'},{s:'☂',n:'傘'},{s:'❄',n:'雪'},{s:'⚑',n:'旗'}]},
+    {name:'C', symbols:[{s:'Ω',n:'オメガ'},{s:'Ψ',n:'プサイ'},{s:'Δ',n:'デルタ'},{s:'Σ',n:'シグマ'},{s:'Φ',n:'ファイ'},{s:'Λ',n:'ラムダ'}]},
+    {name:'D', symbols:[{s:'⌘',n:'コマンド'},{s:'⌥',n:'オプション'},{s:'⏚',n:'アース'},{s:'☯',n:'陰陽'},{s:'☎',n:'電話'},{s:'✈',n:'飛行機'}]}
+  ];
+
+  const BUTTON_COLORS = ['red','blue','yellow','white','black'];
+  const BUTTON_COLOR_HEX = {red:'#e6483c', blue:'#3a8bff', yellow:'#f4c93a', white:'#eef0f4', black:'#3a3f4b'};
+  const BUTTON_COLOR_LABEL = {red:'赤', blue:'青', yellow:'黄', white:'白', black:'黒'};
+  const BUTTON_LABELS = ['中止','起動','保留','解除'];
+
+  const SIMON_COLORS = ['red','green','blue','yellow'];
+  const SIMON_HEX = {red:'#e6483c', green:'#35d07f', blue:'#3a8bff', yellow:'#f4c93a'};
+  const SIMON_MAP_VOWEL = {red:'blue', blue:'red', green:'yellow', yellow:'green'};
+  const SIMON_MAP_NOVOWEL = {red:'yellow', yellow:'red', green:'blue', blue:'green'};
+
+  const MORSE_WORDS = [
+    {word:'ALFA', pattern:['dot','dash','dot','dot'], freq:'1.500'},
+    {word:'BRAVO', pattern:['dash','dot','dot','dash','dot'], freq:'2.000'},
+    {word:'CHARM', pattern:['dash','dot','dash','dot','dot'], freq:'2.500'},
+    {word:'DELTA', pattern:['dash','dot','dot','dot','dash'], freq:'3.000'},
+    {word:'ECHO', pattern:['dot','dash','dash','dot'], freq:'3.500'},
+    {word:'FOXTR', pattern:['dot','dot','dash','dash','dot'], freq:'4.000'},
+    {word:'GOLF', pattern:['dash','dash','dot','dash'], freq:'4.500'},
+    {word:'HOTEL', pattern:['dot','dot','dot','dot','dash'], freq:'5.000'}
+  ];
+  const FREQ_LIST = MORSE_WORDS.map(w=>w.freq);
+
+  const INDICATOR_LABELS = ['FRK','CAR','BOB','TRN','SIG','NSA'];
+
+  let game = null;
+
+  function rand(n){ return Math.floor(Math.random()*n); }
+  function pick(arr){ return arr[rand(arr.length)]; }
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = rand(i+1);
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+  function formatTime(sec){
+    const m = Math.floor(sec/60);
+    const s = sec%60;
+    return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+
+  function genSerial(){
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const digits = '23456789';
+    const all = (letters+digits).split('');
+    const arr = [];
+    for(let i=0;i<6;i++) arr.push(pick(all));
+    if(!arr.some(c=>digits.includes(c))){
+      arr[5] = pick(digits.split(''));
+    }
+    return arr.join('');
+  }
+  function hasVowel(serial){ return /[AEIOU]/.test(serial); }
+  function lastDigit(serial){
+    const m = serial.match(/[0-9]/g);
+    return m[m.length-1];
+  }
+
+  function generateEdgework(){
+    const serial = genSerial();
+    const batteries = rand(5);
+    const count = 1 + rand(3);
+    const labels = shuffle(INDICATOR_LABELS).slice(0,count);
+    const indicators = labels.map(l=>({label:l, lit: Math.random()<0.5}));
+    return {serial, batteries, indicators};
+  }
+
+  function computeWireCut(wires, edgework){
+    const n = wires.length;
+    const redCount = wires.filter(c=>c==='red').length;
+    const blueCount = wires.filter(c=>c==='blue').length;
+    const yellowCount = wires.filter(c=>c==='yellow').length;
+    const blackCount = wires.filter(c=>c==='black').length;
+    const whiteCount = wires.filter(c=>c==='white').length;
+    const last = wires[n-1];
+    const serialOdd = parseInt(lastDigit(edgework.serial),10) % 2 === 1;
+
+    if(n===3){
+      if(redCount===0) return 1;
+      if(last==='white') return n-1;
+      if(blueCount>1) return wires.lastIndexOf('blue');
+      return n-1;
+    }
+    if(n===4){
+      if(redCount>1 && serialOdd) return wires.lastIndexOf('red');
+      if(last==='yellow' && redCount===0) return 0;
+      if(blueCount===1) return 0;
+      if(yellowCount>1) return n-1;
+      return 1;
+    }
+    if(n===5){
+      if(last==='black' && edgework.batteries>=1) return 3;
+      if(redCount===1 && yellowCount>1) return 0;
+      if(blackCount===0) return 1;
+      if(whiteCount===1) return 2;
+      if(whiteCount>1) return wires.lastIndexOf('white');
+      return 4;
+    }
+    if(yellowCount===0 && !hasVowel(edgework.serial)) return 2;
+    if(yellowCount===1 && whiteCount>1) return 3;
+    if(redCount===0) return 5;
+    return 3;
+  }
+
+  function makeWiresModule(edgework){
+    const count = 3 + rand(4);
+    const wires = [];
+    for(let i=0;i<count;i++) wires.push(pick(WIRE_COLORS));
+    const cutIndex = computeWireCut(wires, edgework);
+    return {type:'wires', wires, cutIndex, cutAt:null, solved:false};
+  }
+
+  function makeKeypadModule(){
+    const set = pick(KEYPAD_SETS);
+    const chosen = shuffle(set.symbols).slice(0,4);
+    const order = set.symbols.filter(sym=>chosen.some(c=>c.s===sym.s));
+    const display = shuffle(chosen);
+    return {type:'keypad', setName:set.name, display, order, pressed:[], solved:false};
+  }
+
+  function computeButtonAction(color,label,edgework){
+    if(label==='中止'){
+      if(color==='blue') return {hold:true, digit:'1'};
+      return {hold:false};
+    }
+    if(edgework.batteries>=2 && label==='起動') return {hold:false};
+    if(color==='white' && edgework.indicators.some(i=>i.label==='CAR')) return {hold:true, digit:'3'};
+    if(edgework.batteries>2) return {hold:true, digit:'7'};
+    if(color==='yellow') return {hold:true, digit:'5'};
+    if(edgework.indicators.some(i=>i.label==='FRK' && i.lit)) return {hold:false};
+    return {hold:true, digit:'1'};
+  }
+
+  function makeButtonModule(edgework){
+    const color = pick(BUTTON_COLORS);
+    const label = pick(BUTTON_LABELS);
+    const action = computeButtonAction(color,label,edgework);
+    return {type:'button', color, label, action, solved:false, pressStart:null};
+  }
+
+  function makeSimonModule(edgework){
+    const length = 3 + rand(3);
+    const sequence = [];
+    for(let i=0;i<length;i++) sequence.push(pick(SIMON_COLORS));
+    const vowel = hasVowel(edgework.serial);
+    const mapping = vowel ? SIMON_MAP_VOWEL : SIMON_MAP_NOVOWEL;
+    const answer = sequence.map(c=>mapping[c]);
+    return {type:'simon', sequence, mappingKey: vowel?'vowel':'novowel', answer, input:[], solved:false};
+  }
+
+  function makeSignalModule(){
+    const target = pick(MORSE_WORDS);
+    return {type:'signal', pattern:target.pattern, targetFreq:target.freq, freqIndex:0, solved:false};
+  }
+
+  function createModule(type, edgework){
+    if(type==='wires') return makeWiresModule(edgework);
+    if(type==='keypad') return makeKeypadModule();
+    if(type==='button') return makeButtonModule(edgework);
+    if(type==='simon') return makeSimonModule(edgework);
+    return makeSignalModule();
+  }
+
+  function generateBomb(diffKey){
+    const diff = DIFFICULTIES[diffKey];
+    const edgework = generateEdgework();
+    let types;
+    if(diff.moduleCount <= MODULE_TYPES.length){
+      types = shuffle(MODULE_TYPES).slice(0,diff.moduleCount);
+    }else{
+      types = shuffle(MODULE_TYPES);
+      while(types.length < diff.moduleCount){
+        types.push(pick(MODULE_TYPES));
+      }
+    }
+    const modules = types.map((t,i)=>Object.assign({id:'m'+i}, createModule(t, edgework)));
+    return {edgework, modules, timeLeft: diff.time, strikes:0, status:'playing', timerHandle:null};
+  }
+
+  function strike(){
+    if(game.status !== 'playing') return;
+    game.strikes++;
+    flashStrike();
+    updateStrikesUI();
+    if(game.strikes >= MAX_STRIKES) loseGame('strikes');
+  }
+
+  function checkWin(){
+    if(game.modules.every(m=>m.solved)) winGame();
+  }
+
+  function loseGame(reason){
+    game.status = 'lost';
+    clearInterval(game.timerHandle);
+    const msg = reason==='time' ? 'タイムオーバーで爆発しました。' : 'ストライクが3回たまり爆発しました。';
+    showOverlay(false, '爆発', msg);
+  }
+
+  function winGame(){
+    game.status = 'won';
+    clearInterval(game.timerHandle);
+    showOverlay(true, '解除成功', `残り時間 ${formatTime(game.timeLeft)} ・ストライク ${game.strikes}回で解除しました。`);
+  }
+
+  function showOverlay(won, title, body){
+    const ov = document.getElementById('overlay');
+    ov.classList.remove('won','lost');
+    ov.classList.add(won?'won':'lost', 'show');
+    document.getElementById('overlay-title').textContent = title;
+    document.getElementById('overlay-body').textContent = body;
+  }
+
+  function flashStrike(){
+    const el = document.getElementById('strike-flash');
+    el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'), 250);
+  }
+
+  function tick(){
+    if(!game || game.status!=='playing') return;
+    game.timeLeft--;
+    updateTimerUI();
+    if(game.timeLeft<=0){
+      game.timeLeft = 0;
+      updateTimerUI();
+      loseGame('time');
+    }
+  }
+
+  function updateTimerUI(){
+    const el = document.getElementById('timer');
+    el.textContent = formatTime(game.timeLeft);
+    el.classList.toggle('danger', game.timeLeft<=60);
+  }
+
+  function updateStrikesUI(){
+    const wrap = document.getElementById('strikes');
+    wrap.innerHTML = '';
+    for(let i=0;i<MAX_STRIKES;i++){
+      const d = document.createElement('div');
+      d.className = 'strike-dot' + (i<game.strikes ? ' on' : '');
+      wrap.appendChild(d);
+    }
+  }
+
+  function renderEdgework(edgework){
+    const wrap = document.getElementById('casing');
+    wrap.innerHTML = '';
+
+    function block(k,v){
+      const d = document.createElement('div');
+      d.className = 'field-block';
+      d.innerHTML = `<div class="k">${k}</div><div class="v">${v}</div>`;
+      return d;
+    }
+
+    wrap.appendChild(block('シリアル番号', edgework.serial));
+    wrap.appendChild(block('電池', edgework.batteries + ' 個'));
+
+    const indWrap = document.createElement('div');
+    indWrap.className = 'field-block';
+    indWrap.innerHTML = `<div class="k">インジケーター</div>`;
+    const chipRow = document.createElement('div');
+    edgework.indicators.forEach(i=>{
+      const chip = document.createElement('span');
+      chip.className = 'indicator-chip' + (i.lit ? ' lit' : '');
+      chip.innerHTML = `<span class="dot"></span>${i.label}${i.lit ? '(点灯)' : '(消灯)'}`;
+      chipRow.appendChild(chip);
+    });
+    indWrap.appendChild(chipRow);
+    wrap.appendChild(indWrap);
+  }
+
+  function buildWiresCard(module){
+    const card = document.createElement('div');
+    card.appendChild(head('wires', module));
+    const body = document.createElement('div');
+    module.wires.forEach((color,idx)=>{
+      const row = document.createElement('div');
+      row.className = 'wire-row' + (module.cutAt!==null ? ' cut' : '');
+      row.innerHTML = `<span class="wire-label">${idx+1}.</span>`;
+      const bar = document.createElement('div');
+      bar.className = 'wire-bar' + (module.cutAt===idx ? ' cut' : '');
+      bar.style.background = WIRE_COLOR_HEX[color];
+      const name = document.createElement('span');
+      name.className = 'wire-label';
+      name.textContent = WIRE_COLOR_LABEL[color];
+      row.appendChild(bar);
+      row.appendChild(name);
+      if(module.cutAt===null){
+        row.addEventListener('click', ()=>{
+          if(game.status!=='playing') return;
+          module.cutAt = idx;
+          if(idx===module.cutIndex){
+            module.solved = true;
+            checkWin();
+          }else{
+            strike();
+          }
+          renderAll();
+        });
+      }
+      body.appendChild(row);
+    });
+    card.appendChild(body);
+    return card;
+  }
+
+  function buildKeypadCard(module){
+    const card = document.createElement('div');
+    card.appendChild(head('keypad', module));
+    const grid = document.createElement('div');
+    grid.className = 'keypad-grid';
+    module.display.forEach(sym=>{
+      const btn = document.createElement('button');
+      const done = module.pressed.some(p=>p.s===sym.s);
+      btn.className = 'keypad-btn' + (done ? ' done' : '');
+      btn.disabled = module.solved || done;
+      btn.innerHTML = `<span class="glyph">${sym.s}</span><span class="name">${sym.n}</span>`;
+      btn.addEventListener('click', ()=>{
+        if(game.status!=='playing' || module.solved) return;
+        const expected = module.order[module.pressed.length];
+        if(sym.s === expected.s){
+          module.pressed.push(sym);
+          if(module.pressed.length === module.order.length){
+            module.solved = true;
+            checkWin();
+          }
+        }else{
+          module.pressed = [];
+          strike();
+        }
+        renderAll();
+      });
+      grid.appendChild(btn);
+    });
+    card.appendChild(grid);
+    const meta = document.createElement('div');
+    meta.className = 'btn-meta';
+    meta.textContent = `系統: ${module.setName} / 入力済み ${module.pressed.length}/${module.order.length}`;
+    card.appendChild(meta);
+    return card;
+  }
+
+  function buildButtonCard(module){
+    const card = document.createElement('div');
+    card.appendChild(head('button', module));
+    const btn = document.createElement('button');
+    btn.className = 'push-btn';
+    btn.style.background = BUTTON_COLOR_HEX[module.color];
+    btn.disabled = module.solved;
+    btn.textContent = `${module.label}（${BUTTON_COLOR_LABEL[module.color]}）`;
+
+    function down(e){
+      if(game.status!=='playing' || module.solved) return;
+      module.pressStart = Date.now();
+      btn.classList.add('held');
+    }
+    function up(e){
+      if(game.status!=='playing' || module.solved || module.pressStart===null) return;
+      const held = Date.now() - module.pressStart;
+      module.pressStart = null;
+      btn.classList.remove('held');
+      const timerStr = formatTime(game.timeLeft);
+      let correct;
+      if(!module.action.hold){
+        correct = held < 450;
+      }else{
+        correct = held >= 450 && timerStr.includes(module.action.digit);
+      }
+      if(correct){
+        module.solved = true;
+        checkWin();
+      }else{
+        strike();
+      }
+      renderAll();
+    }
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', e=>{ if(module.pressStart!==null) up(e); });
+
+    card.appendChild(btn);
+    const meta = document.createElement('div');
+    meta.className = 'btn-meta';
+    meta.textContent = '短く押してすぐ離すか、押し続けてタイミングを見て離す。';
+    card.appendChild(meta);
+    return card;
+  }
+
+  function buildSimonCard(module){
+    const card = document.createElement('div');
+    card.appendChild(head('simon', module));
+
+    const playBtn = document.createElement('button');
+    playBtn.className = 'btn sub simon-play';
+    playBtn.textContent = '点灯パターンを再生';
+    playBtn.disabled = module.solved;
+    card.appendChild(playBtn);
+
+    const grid = document.createElement('div');
+    grid.className = 'simon-grid';
+    SIMON_COLORS.forEach(color=>{
+      const b = document.createElement('button');
+      b.className = 'simon-btn';
+      b.dataset.color = color;
+      b.style.background = SIMON_HEX[color];
+      b.style.color = SIMON_HEX[color];
+      b.disabled = module.solved;
+      b.addEventListener('click', ()=>{
+        if(game.status!=='playing' || module.solved) return;
+        const idx = module.input.length;
+        if(color === module.answer[idx]){
+          module.input.push(color);
+          if(module.input.length === module.answer.length){
+            module.solved = true;
+            checkWin();
+          }
+        }else{
+          module.input = [];
+          strike();
+        }
+        renderAll();
+      });
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+
+    const progress = document.createElement('div');
+    progress.className = 'simon-progress';
+    progress.textContent = `点灯回数: ${module.sequence.length} / 入力済み ${module.input.length}`;
+    card.appendChild(progress);
+
+    playBtn.addEventListener('click', ()=>{
+      const btns = grid.querySelectorAll('.simon-btn');
+      playBtn.disabled = true;
+      let i = 0;
+      function step(){
+        if(i >= module.sequence.length){
+          playBtn.disabled = module.solved;
+          return;
+        }
+        const color = module.sequence[i];
+        const target = Array.prototype.find.call(btns, b=>b.dataset.color===color);
+        target.classList.add('flash');
+        setTimeout(()=>{
+          target.classList.remove('flash');
+          i++;
+          setTimeout(step, 180);
+        }, 420);
+      }
+      step();
+    });
+
+    return card;
+  }
+
+  function buildSignalCard(module){
+    const card = document.createElement('div');
+    card.appendChild(head('signal', module));
+
+    const lamp = document.createElement('div');
+    lamp.className = 'signal-lamp';
+    card.appendChild(lamp);
+
+    const playBtn = document.createElement('button');
+    playBtn.className = 'btn sub';
+    playBtn.textContent = 'パターンを再生';
+    playBtn.disabled = module.solved;
+    card.appendChild(playBtn);
+    playBtn.addEventListener('click', ()=>{
+      playBtn.disabled = true;
+      let i = 0;
+      function step(){
+        if(i >= module.pattern.length){
+          setTimeout(()=>{ playBtn.disabled = module.solved; }, 500);
+          return;
+        }
+        const dur = module.pattern[i]==='dash' ? 650 : 280;
+        lamp.classList.add('on');
+        setTimeout(()=>{
+          lamp.classList.remove('on');
+          i++;
+          setTimeout(step, 250);
+        }, dur);
+      }
+      step();
+    });
+
+    const freqRow = document.createElement('div');
+    freqRow.className = 'freq-row';
+    const down = document.createElement('button');
+    down.className = 'btn sub';
+    down.textContent = '▼';
+    down.disabled = module.solved;
+    const val = document.createElement('div');
+    val.className = 'freq-val';
+    val.textContent = FREQ_LIST[module.freqIndex];
+    const up = document.createElement('button');
+    up.className = 'btn sub';
+    up.textContent = '▲';
+    up.disabled = module.solved;
+    down.addEventListener('click', ()=>{
+      if(game.status!=='playing' || module.solved) return;
+      module.freqIndex = Math.max(0, module.freqIndex-1);
+      renderAll();
+    });
+    up.addEventListener('click', ()=>{
+      if(game.status!=='playing' || module.solved) return;
+      module.freqIndex = Math.min(FREQ_LIST.length-1, module.freqIndex+1);
+      renderAll();
+    });
+    freqRow.appendChild(down);
+    freqRow.appendChild(val);
+    freqRow.appendChild(up);
+    card.appendChild(freqRow);
+
+    const submit = document.createElement('button');
+    submit.className = 'btn';
+    submit.textContent = 'この周波数で確定';
+    submit.disabled = module.solved;
+    submit.addEventListener('click', ()=>{
+      if(game.status!=='playing' || module.solved) return;
+      if(FREQ_LIST[module.freqIndex] === module.targetFreq){
+        module.solved = true;
+        checkWin();
+      }else{
+        strike();
+      }
+      renderAll();
+    });
+    card.appendChild(submit);
+
+    return card;
+  }
+
+  function head(type, module){
+    const h = document.createElement('div');
+    h.className = 'module-head';
+    h.innerHTML = `<h3>${MODULE_LABELS[type]}</h3><span class="pill${module.solved?' solved':''}">${module.solved?'解除済み':'未解決'}</span>`;
+    return h;
+  }
+
+  function buildModuleCard(module){
+    let inner;
+    if(module.type==='wires') inner = buildWiresCard(module);
+    else if(module.type==='keypad') inner = buildKeypadCard(module);
+    else if(module.type==='button') inner = buildButtonCard(module);
+    else if(module.type==='simon') inner = buildSimonCard(module);
+    else inner = buildSignalCard(module);
+
+    const card = document.createElement('div');
+    card.className = 'module-card' + (module.solved ? ' solved' : '');
+    while(inner.firstChild) card.appendChild(inner.firstChild);
+    return card;
+  }
+
+  function renderAll(){
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    game.modules.forEach(m=>grid.appendChild(buildModuleCard(m)));
+  }
+
+  function startGame(){
+    const diffKey = document.getElementById('difficulty').value;
+    game = generateBomb(diffKey);
+    document.getElementById('setup-panel').hidden = true;
+    document.getElementById('play-area').hidden = false;
+    document.getElementById('hud').hidden = false;
+    document.getElementById('overlay').classList.remove('show');
+    renderEdgework(game.edgework);
+    renderAll();
+    updateTimerUI();
+    updateStrikesUI();
+    game.timerHandle = setInterval(tick, 1000);
+  }
+
+  function resetToSetup(){
+    if(game && game.timerHandle) clearInterval(game.timerHandle);
+    game = null;
+    document.getElementById('play-area').hidden = true;
+    document.getElementById('hud').hidden = true;
+    document.getElementById('setup-panel').hidden = false;
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  document.getElementById('btn-start').addEventListener('click', startGame);
+  document.getElementById('btn-reset').addEventListener('click', resetToSetup);
+  document.getElementById('btn-again').addEventListener('click', resetToSetup);
+})();
+</script>
+</body>
+</html>
