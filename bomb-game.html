@@ -33,12 +33,15 @@
     color:var(--fg);
     min-height:100vh;
     background:
-      radial-gradient(ellipse at 25% -10%, rgba(255,90,70,.28), transparent 55%),
-      radial-gradient(ellipse at 90% 0%, rgba(255,60,60,.14), transparent 50%),
-      repeating-linear-gradient(0deg, #3d1616 0 25px, #34120f 25px 27px),
-      repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 58px, rgba(0,0,0,0) 58px 118px),
+      radial-gradient(ellipse at 25% -10%, rgba(255,90,70,.22), transparent 55%),
+      linear-gradient(180deg, rgba(15,4,4,.55) 0%, rgba(15,4,4,.75) 45%, #0f0404 100%),
+      url('assets/bg-room.png'),
       #2a0f0f;
-    background-blend-mode:normal, normal, multiply, multiply, normal;
+    background-size:auto, cover, cover, auto;
+    background-position:center, center top, center top, center;
+    background-repeat:no-repeat;
+    background-attachment:fixed, fixed, fixed, fixed;
+    background-blend-mode:normal, normal, normal, normal;
   }
   header{
     padding:12px 18px;
@@ -299,6 +302,14 @@
   .led-dot.solved{
     background:var(--led-green);
     box-shadow:0 0 8px var(--led-green);
+  }
+  .module-icon{
+    width:26px;
+    height:26px;
+    border-radius:7px;
+    object-fit:cover;
+    box-shadow:0 0 0 1px rgba(255,255,255,.1);
+    flex-shrink:0;
   }
   .module-head h3{
     margin:0;
@@ -627,6 +638,14 @@
   };
   const MODULE_TYPES = ['wires','keypad','button','simon','signal'];
   const MODULE_LABELS = {wires:'配線', keypad:'キーパッド', button:'ボタン', simon:'カラーコード', signal:'信号ランプ'};
+  const ASSET_BASE = 'assets/';
+  const MODULE_ICONS = {
+    wires: ASSET_BASE + 'icon-wires.png',
+    keypad: ASSET_BASE + 'icon-keypad.png',
+    button: ASSET_BASE + 'icon-button.png',
+    simon: ASSET_BASE + 'icon-simon.png',
+    signal: ASSET_BASE + 'icon-signal.png'
+  };
 
   const WIRE_COLORS = ['red','blue','yellow','black','white'];
   const WIRE_COLOR_LABEL = {red:'赤', blue:'青', yellow:'黄', black:'黒', white:'白'};
@@ -1255,6 +1274,7 @@
     h.className = 'module-head';
     h.innerHTML = `
       <div class="title-wrap">
+        <img class="module-icon" src="${MODULE_ICONS[type]}" alt="" loading="lazy">
         <span class="led-dot${module.solved ? ' solved' : ''}"></span>
         <h3>${MODULE_LABELS[type]}</h3>
       </div>
